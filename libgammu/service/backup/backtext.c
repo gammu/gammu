@@ -4,6 +4,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
+#include <stdint.h>
 
 #include <gammu-config.h>
 #include <gammu-inifile.h>
@@ -86,18 +87,23 @@ GSM_Error FindBackupChecksum(const char *FileName, gboolean UseUnicode, char *ch
 	return ERR_NONE;
 }
 
-static unsigned char *ReadCFGText(INI_Section *cfg, const unsigned char *section, const unsigned char *key, const gboolean Unicode)
+static unsigned char *ReadCFGValue(INI_Section *cfg, const unsigned char *section, const unsigned char *key, gboolean unicode)
 {
-	unsigned char unicode_key[500],*retval;
+	unsigned char unicode_key[500];
 
-	if (Unicode) {
-		EncodeUnicode(unicode_key,key,strlen(key));
-		retval = INI_GetValue(cfg,section,unicode_key,Unicode);
-		if (retval != NULL) return DecodeUnicodeString(retval);
-		return NULL;
-	} else {
-		return INI_GetValue(cfg,section,key,Unicode);
+	if (unicode) {
+		EncodeUnicode(unicode_key, key, strlen(key));
+		key = unicode_key;
 	}
+	return INI_GetValue(cfg, section, key, unicode);
+}
+
+static unsigned char *ReadCFGText(INI_Section *cfg, const unsigned char *section, const unsigned char *key, gboolean unicode)
+{
+	unsigned char *value = ReadCFGValue(cfg, section, key, unicode);
+
+	if (unicode && value != NULL) return DecodeUnicodeString(value);
+	return value;
 }
 
 static GSM_Error SaveLinkedBackupText(FILE *file, const char *myname, const char *myvalue, const gboolean UseUnicode)
@@ -131,34 +137,62 @@ fail:
 	return ERR_WRITING_FILE;
 }
 
-char *ReadLinkedBackupText(INI_Section *file_info, const char *section, const char *myname, const gboolean UseUnicode)
+static GSM_Error ReadLinkedBackupTextLen(INI_Section *file_info, const char *section,
+					const char *name, gboolean unicode,
+					size_t max_length, char **text)
 {
-	char		buffer2[300];
-	char			*readvalue;
-	int			i;
-	char *result = NULL;
-	size_t len, cursize = 0, pos = 0;
+	char key[300];
+	char *result = NULL, *expanded;
+	unsigned char *value;
+	size_t i, length, required, capacity = 0, pos = 0;
+	GSM_Error error = ERR_NONE;
 
-	i=0;
-	while (TRUE) {
-		sprintf(buffer2, "%s%02i", myname, i);
-		readvalue = ReadCFGText(file_info, section, buffer2, UseUnicode);
-		if (readvalue == NULL) {
+	for (i = 0; ; i++) {
+		sprintf(key, "%s%02zu", name, i);
+		value = ReadCFGValue(file_info, section, key, unicode);
+		if (value == NULL) break;
+		if (unicode) {
+			/* Check the input before allocating a converted chunk. */
+			if (max_length != SIZE_MAX - 1 && UnicodeLength(value) > max_length - pos) {
+				error = ERR_CORRUPTED;
+				break;
+			}
+			value = DecodeUnicodeString(value);
+		}
+		length = strlen(value);
+		if (length > max_length - pos) {
+			error = ERR_CORRUPTED;
 			break;
 		}
-		len = strlen(readvalue);
-		if (pos + len + 1 >= cursize) {
-			cursize += len + 100;
-			result = (char *)realloc(result, cursize);
-			if (result == NULL) return NULL;
+		required = pos + length + 1;
+		if (required > capacity) {
+			capacity += MIN(capacity / 2 + 100, max_length + 1 - capacity);
+			capacity = MAX(required, capacity);
+			expanded = realloc(result, capacity);
+			if (expanded == NULL) {
+				error = ERR_MOREMEMORY;
+				break;
+			}
+			result = expanded;
 		}
-
-		strcpy(result + pos, readvalue);
-		pos += len;
-
-		i++;
+		memcpy(result + pos, value, length + 1);
+		pos += length;
 	}
-	return result;
+	if (error != ERR_NONE) {
+		free(result);
+		return error;
+	}
+	*text = result;
+	return ERR_NONE;
+}
+
+char *ReadLinkedBackupText(INI_Section *file_info, const char *section, const char *name, gboolean unicode)
+{
+	char *text = NULL;
+
+	if (ReadLinkedBackupTextLen(file_info, section, name, unicode, SIZE_MAX - 1, &text) != ERR_NONE)
+		return NULL;
+	return text;
 }
 
 static GSM_Error SaveBackupText(FILE *file, const char *myname, const char *myvalue, const gboolean UseUnicode)
@@ -273,13 +307,13 @@ static gboolean ReadBackupTextLen(INI_Section *file_info, const char *section, c
 		readvalue = ReadCFGText(file_info, section, paramname, UseUnicode);
 		if (readvalue!=NULL) {
 			dbgprintf(NULL, "Cfg read: %s %ld\n",readvalue,(long)strlen(readvalue));
-			if (strlen(readvalue) >= maxlen - 1) {
-				ret = FALSE;
-				dbgprintf(NULL, "String too long!\n");
+			source_length = strlen(readvalue);
+			decoded_length = source_length / 2;
+			if (source_length % 4 != 0 || decoded_length > maxlen - 2 ||
+			    !DecodeHexBin(myvalue, readvalue, source_length)) {
+				goto invalid_text;
 			}
-			DecodeHexBin (myvalue, readvalue, MIN(strlen(readvalue), maxlen - 1));
-			myvalue[strlen(readvalue)/2]=0;
-			myvalue[strlen(readvalue)/2+1]=0;
+			myvalue[decoded_length + 1] = 0;
 			dbgprintf(NULL, "Cfg decoded: %s\n",DecodeUnicodeString(myvalue));
 		} else {
 			strcpy(paramname,myname);
@@ -2934,38 +2968,49 @@ static GSM_Error ReadWAPSettingsEntry(INI_Section *file_info, char *section, GSM
 	return ERR_NONE;
 }
 
-static void ReadRingtoneEntry(INI_Section *file_info, char *section, GSM_Ringtone *ringtone, gboolean UseUnicode)
+static GSM_Error ReadRingtoneEntry(INI_Section *file_info, char *section, GSM_Ringtone *ringtone, gboolean UseUnicode)
 {
-	unsigned char buffer[10000]={0}, *readvalue=NULL;
-	char *buffer2=NULL;
+	const char *key;
+	char *text, *value;
+	size_t length;
+	GSM_Error error;
 
-	sprintf(buffer,"Name");
-	ReadBackupText(file_info, section, buffer, ringtone->Name,UseUnicode);
-	ringtone->Location = 0;
-	sprintf(buffer,"Location");
-	readvalue = ReadCFGText(file_info, section, buffer, UseUnicode);
-	if (readvalue!=NULL) ringtone->Location = atoi(readvalue);
-	sprintf(buffer,"NokiaBinary00");
-	readvalue = ReadCFGText(file_info, section, buffer, UseUnicode);
-	if (readvalue!=NULL) {
-		ringtone->Format = RING_NOKIABINARY;
-		buffer2 = ReadLinkedBackupText(file_info, section, "NokiaBinary", UseUnicode);
-		DecodeHexBin (ringtone->NokiaBinary.Frame, buffer2, strlen(buffer2));
-		ringtone->NokiaBinary.Length = strlen(buffer2)/2;
-		free(buffer2);
-		buffer2=NULL;
-	}
-	sprintf(buffer,"Pure Midi00");
-	readvalue = ReadCFGText(file_info, section, buffer, UseUnicode);
-	if (readvalue!=NULL) {
+	ReadBackupText(file_info, section, "Name", ringtone->Name, UseUnicode);
+	value = ReadCFGText(file_info, section, "Location", UseUnicode);
+	ringtone->Location = value == NULL ? 0 : atoi(value);
+
+	if (ReadCFGValue(file_info, section, "Pure Midi00", UseUnicode) != NULL) {
+		key = "Pure Midi";
 		ringtone->Format = RING_MIDI;
-		buffer2 = ReadLinkedBackupText(file_info, section, "Pure Midi", UseUnicode);
-		DecodeHexBin (ringtone->NokiaBinary.Frame, buffer2, strlen(buffer2));
-		ringtone->NokiaBinary.Length = strlen(buffer2)/2;
-		free(buffer2);
-		buffer2=NULL;
+	} else if (ReadCFGValue(file_info, section, "NokiaBinary00", UseUnicode) != NULL) {
+		key = "NokiaBinary";
+		ringtone->Format = RING_NOKIABINARY;
+	} else if (ReadCFGValue(file_info, section, "SMAF00", UseUnicode) != NULL) {
+		key = "SMAF";
+		ringtone->Format = RING_MMF;
+	} else {
+		ringtone->Format = RING_NOTETONE;
+		ringtone->NoteTone.AllNotesScale = FALSE;
+		ringtone->NoteTone.NrCommands = 0;
+		ringtone->NokiaBinary.Length = 0;
+		return ERR_NONE;
 	}
 
+	error = ReadLinkedBackupTextLen(file_info, section, key, UseUnicode,
+					2 * sizeof(ringtone->NokiaBinary.Frame), &text);
+	if (error != ERR_NONE) return error;
+	if (text == NULL) return ERR_CORRUPTED;
+
+	length = strlen(text);
+	/* Decode in place so the trailing NUL does not take space in Frame. */
+	if (length % 2 != 0 || !DecodeHexBin(text, text, length)) {
+		free(text);
+		return ERR_CORRUPTED;
+	}
+	ringtone->NokiaBinary.Length = length / 2;
+	memcpy(ringtone->NokiaBinary.Frame, text, ringtone->NokiaBinary.Length);
+	free(text);
+	return ERR_NONE;
 }
 
 static void ReadProfileEntry(INI_Section *file_info, char *section, GSM_Profile *Profile, gboolean UseUnicode)
@@ -3613,7 +3658,8 @@ GSM_Error LoadBackup(const char *FileName, GSM_Backup *backup)
 				dbgprintf(NULL, "Increase GSM_BACKUP_MAX_RINGTONES\n");
 				goto fail_memory;
 			}
-			ReadRingtoneEntry(file_info, h->SectionName, backup->Ringtone[num],UseUnicode);
+			error = ReadRingtoneEntry(file_info, h->SectionName, backup->Ringtone[num], UseUnicode);
+			if (error != ERR_NONE) goto fail_error;
 			num++;
                 }
         }
