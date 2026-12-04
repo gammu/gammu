@@ -53,6 +53,37 @@ static void check_text(const char *input, const char *output, size_t length)
 	test_result(remove(output) == 0);
 }
 
+static void check_ringtone(char *path, GSM_RingtoneFormat format, GSM_BackupFormat encoding)
+{
+	GSM_Backup *backup = malloc(sizeof(*backup));
+	GSM_Ringtone ringtone = {0};
+	GSM_Ringtone *loaded;
+	size_t i;
+
+	test_result(backup != NULL);
+	GSM_ClearBackup(backup);
+	ringtone.Format = format;
+	ringtone.Location = 1;
+	ringtone.NokiaBinary.Length = sizeof(ringtone.NokiaBinary.Frame);
+	for (i = 0; i < ringtone.NokiaBinary.Length; i++) {
+		ringtone.NokiaBinary.Frame[i] = i % 251;
+	}
+	backup->Ringtone[0] = &ringtone;
+
+	test_result(GSM_SaveBackupFile(path, backup, encoding) == ERR_NONE);
+	test_result(GSM_ReadBackupFile(path, backup, encoding) == ERR_NONE);
+	loaded = backup->Ringtone[0];
+	test_result(loaded != NULL);
+	test_result(loaded->Format == ringtone.Format);
+	test_result(loaded->NokiaBinary.Length == ringtone.NokiaBinary.Length);
+	test_result(memcmp(loaded->NokiaBinary.Frame, ringtone.NokiaBinary.Frame,
+			   ringtone.NokiaBinary.Length) == 0);
+
+	GSM_FreeBackup(backup);
+	free(backup);
+	test_result(remove(path) == 0);
+}
+
 int main(int argc, char **argv)
 {
 	test_result(argc == 3);
@@ -61,5 +92,9 @@ int main(int argc, char **argv)
 	check_text(argv[1], argv[2], 2500);
 	check_text(argv[1], argv[2], 2600);
 	check_text(argv[1], argv[2], 4090);
+	check_ringtone(argv[1], RING_NOKIABINARY, GSM_Backup_Gammu);
+	check_ringtone(argv[1], RING_MIDI, GSM_Backup_Gammu);
+	check_ringtone(argv[1], RING_MMF, GSM_Backup_Gammu);
+	check_ringtone(argv[1], RING_MMF, GSM_Backup_GammuUCS2);
 	return 0;
 }
