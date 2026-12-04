@@ -519,15 +519,108 @@ static GSM_Error MMSReadContentTypeParams(const GSM_File *file, size_t *pos,
 	return ERR_NONE;
 }
 
+/* WSP uintvar fields contain at most five octets and represent 32-bit values. */
+static gboolean MMSReadUintvar(const GSM_File *file, size_t *pos, size_t end, size_t *result)
+{
+	size_t value = 0;
+	unsigned char byte;
+	int i;
+
+	for (i = 0; i < 5 && *pos < end; i++) {
+		byte = file->Buffer[(*pos)++];
+		if (value > (0xffffffffUL >> 7)) return FALSE;
+		value = (value << 7) | (byte & 0x7f);
+		if (!(byte & 0x80)) {
+			*result = value;
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+static GSM_Error MMSReadPartFields(GSM_Debug_Info *di, const GSM_File *file, size_t *pos, size_t end,
+				   GSM_EncodedMultiPartMMSEntry *entry)
+{
+	char text[sizeof(entry->File.Name) / 2];
+	const unsigned char *terminator;
+
+	while (*pos < end) {
+		switch (file->Buffer[(*pos)++]) {
+		case 0x81:
+			if (*pos == end) return ERR_CORRUPTED;
+			(*pos)++;
+			break;
+		case 0x85:
+		case 0x8E:
+			text[0] = 0;
+			if (MMSAppendHeaderText(file, pos, end, text, sizeof(text)) != ERR_NONE)
+				return ERR_CORRUPTED;
+			smfprintf(di, "      Name          : %s\n", text);
+			EncodeUnicode(entry->File.Name, text, strlen(text));
+			break;
+		case 0x86:
+		case 0x89:
+		case 0x8A:
+		case 0xAE:
+			terminator = memchr(file->Buffer + *pos, 0, end - *pos);
+			if (terminator == NULL) return ERR_CORRUPTED;
+			*pos = terminator - file->Buffer + 1;
+			break;
+		case 0xC0:
+			if (*pos == end) return ERR_CORRUPTED;
+			(*pos)++;
+			text[0] = 0;
+			if (MMSAppendHeaderText(file, pos, end, text, sizeof(entry->SMIL) / 2) != ERR_NONE)
+				return ERR_CORRUPTED;
+			smfprintf(di, "      SMIL CID      : %s\n", text);
+			EncodeUnicode(entry->SMIL, text, strlen(text));
+			break;
+		default:
+			break;
+		}
+	}
+	return ERR_NONE;
+}
+
+static GSM_Error MMSReadPartHeader(GSM_Debug_Info *di, const GSM_File *file, size_t pos, size_t end,
+				   GSM_EncodedMultiPartMMSEntry *entry)
+{
+	size_t content_end = end, length;
+	unsigned char octet;
+	char media[sizeof(entry->ContentType) / 2] = {0};
+	GSM_Error error;
+
+	if (pos == end) return ERR_CORRUPTED;
+	octet = file->Buffer[pos];
+	if (octet <= 0x1f) {
+		pos++;
+		length = octet;
+		if (octet == 0x1f && !MMSReadUintvar(file, &pos, end, &length))
+			return ERR_CORRUPTED;
+		if (length == 0 || length > end - pos) return ERR_CORRUPTED;
+		content_end = pos + length;
+	}
+	if (file->Buffer[pos] >= 0x80) {
+		GSM_AddWAPMIMEType(file->Buffer[pos++] & 0x7f, media);
+	} else if (MMSAppendHeaderText(file, &pos, content_end, media, sizeof(media)) != ERR_NONE) {
+		return ERR_CORRUPTED;
+	}
+	smfprintf(di, "    Content type    : %s\n", media);
+	EncodeUnicode(entry->ContentType, media, strlen(media));
+
+	error = MMSReadPartFields(di, file, &pos, content_end, entry);
+	if (error != ERR_NONE) return error;
+	return MMSReadPartFields(di, file, &pos, end, entry);
+}
+
 GSM_Error GSM_DecodeMMSFileToMultiPart(GSM_Debug_Info *di, GSM_File *file, GSM_EncodedMultiPartMMSInfo *info)
 {
-	size_t pos = 0, end;
-	int type=0,parts,j;
-	int		i,len2,len3,value2;
+	size_t pos = 0, end, parts, header_length, data_length;
+	int type = 0, i, len2, value2;
 	long 		value;
 	time_t 		timet;
 	GSM_DateTime 	Date;
-	char		buff[200],buff2[200];
+	char		buff[200];
 
 	/* header */
 	while(1) {
@@ -588,6 +681,7 @@ GSM_Error GSM_DecodeMMSFileToMultiPart(GSM_Debug_Info *di, GSM_File *file, GSM_E
 			}
 			smfprintf(di, "%s\n",buff);
 			EncodeUnicode(info->ContentType,buff,strlen(buff));
+			if (type == 35 || type == 51) goto multipart;
 			break;
 		case 0x05:
 			smfprintf(di, "  Date              : ");
@@ -781,176 +875,42 @@ GSM_Error GSM_DecodeMMSFileToMultiPart(GSM_Debug_Info *di, GSM_File *file, GSM_E
 		}
 	}
 
-	/* if we don't have any parts, we exit */
-	if (type != 35 && type != 51) return ERR_NONE;
+	return ERR_NONE;
 
-	value = 0;
-	while (TRUE) {
-		value = value << 7;
-		value |= file->Buffer[pos] & 0x7F;
-		pos++;
-		if (!(file->Buffer[pos-1] & 0x80)) break;
+multipart:
+	if (!MMSReadUintvar(file, &pos, file->Used, &parts) ||
+	    info->EntriesNum < 0 || info->EntriesNum > GSM_MAX_MULTI_MMS ||
+	    parts > GSM_MAX_MULTI_MMS - (size_t)info->EntriesNum) {
+		return ERR_CORRUPTED;
 	}
-	value2 = value;
-	smfprintf(di, "  Parts             : %i\n",value2);
-	parts = value;
 
-	for (j=0;j<parts;j++) {
-		value = 0;
-		while (TRUE) {
-			value = value << 7;
-			value |= file->Buffer[pos] & 0x7F;
-			pos++;
-			if (!(file->Buffer[pos-1] & 0x80)) break;
+	smfprintf(di, "  Parts             : %lu\n", (unsigned long)parts);
+	for (; parts > 0; parts--) {
+		GSM_EncodedMultiPartMMSEntry *entry = &info->Entries[info->EntriesNum];
+		unsigned char *buffer;
+		GSM_Error error;
+
+		if (!MMSReadUintvar(file, &pos, file->Used, &header_length) ||
+		    !MMSReadUintvar(file, &pos, file->Used, &data_length) ||
+		    header_length > file->Used - pos ||
+		    data_length > file->Used - pos - header_length) {
+			return ERR_CORRUPTED;
 		}
-		smfprintf(di, "    Header len: %li",value);
-		len2 = value;
+		smfprintf(di, "    Header len: %lu, data len: %lu\n",
+			  (unsigned long)header_length, (unsigned long)data_length);
+		end = pos + header_length;
+		error = MMSReadPartHeader(di, file, pos, end, entry);
+		if (error != ERR_NONE) return error;
 
-		value = 0;
-		while (TRUE) {
-			value = value << 7;
-			value |= file->Buffer[pos] & 0x7F;
-			pos++;
-			if (!(file->Buffer[pos-1] & 0x80)) break;
-		}
-		smfprintf(di, ", data len: %li\n",value);
-		len3 = value;
-
-		/* content type */
-		i 	= 0;
-		buff[0] = 0;
-		smfprintf(di, "    Content type    : ");
-		if (file->Buffer[pos] >= 0x80) {
-			type = file->Buffer[pos] & 0x7f;
-			GSM_AddWAPMIMEType(type, buff);
-		} else if (file->Buffer[pos+i] == 0x1F) {
-			i++;
-			buff[0] = 0;
-			/* len4 	= file->Buffer[pos+i]; */
-			i++;
-			if (!(file->Buffer[pos+i] & 0x80)) {
-				while (file->Buffer[pos+i]!=0x00) {
-					buff[strlen(buff)+1] = 0;
-					buff[strlen(buff)]   = file->Buffer[pos+i];
-					i++;
-				}
-				i++;
-			} else {
-				value = file->Buffer[pos+i] & 0x7F;
-				GSM_AddWAPMIMEType(value, buff);
-				i++;
-			}
-		} else if (file->Buffer[pos+i] < 0x1F) {
-			i++;
-			if (file->Buffer[pos+i] & 0x80) {
-				type = file->Buffer[pos+i] & 0x7f;
-				GSM_AddWAPMIMEType(type, buff);
-				i++;
-			} else {
-				while (file->Buffer[pos+i]!=0x00) {
-					buff[strlen(buff)+1] = 0;
-					buff[strlen(buff)]   = file->Buffer[pos+i];
-					i++;
-				}
-				i++;
-			}
-		} else {
-			while (file->Buffer[pos+i]!=0x00) {
-				buff[strlen(buff)+1] = 0;
-				buff[strlen(buff)]   = file->Buffer[pos+i];
-				i++;
-			}
-		}
-		smfprintf(di, "%s\n",buff);
-		EncodeUnicode(info->Entries[info->EntriesNum].ContentType,buff,strlen(buff));
-
-		pos+=i;
-		len2-=i;
-
-		i=0;
-		while (i<len2) {
-			switch (file->Buffer[pos+i]) {
-			case 0x81:
-				i++;
-				break;
-			case 0x83:
-				break;
-			case 0x85:
-				/* mms 1.0 file from GSM operator */
-				buff2[0] = 0;
-				i++;
-				while (file->Buffer[pos+i]!=0x00) {
-					buff2[strlen(buff2)+1] = 0;
-					buff2[strlen(buff2)]   = file->Buffer[pos+i];
-					i++;
-				}
-				EncodeUnicode(info->Entries[info->EntriesNum].File.Name,buff2,strlen(buff2));
-				break;
-			case 0x86:
-				while (file->Buffer[pos+i]!=0x00) i++;
-				break;
-			case 0x89:
-				strcpy(buff, "; type=");
-				i++;
-				while (file->Buffer[pos+i]!=0x00) {
-					buff[strlen(buff)+1] = 0;
-					buff[strlen(buff)]   = file->Buffer[pos+i];
-					i++;
-				}
-				i++;
-				break;
-			case 0x8A:
-				strcpy(buff, "; type=");
-				i++;
-				while (file->Buffer[pos+i]!=0x00) {
-					buff[strlen(buff)+1] = 0;
-					buff[strlen(buff)]   = file->Buffer[pos+i];
-					i++;
-				}
-				i++;
-				break;
-			case 0x8E:
-				i++;
-				buff[0] = 0;
-				smfprintf(di, "      Name          : ");
-				while (file->Buffer[pos+i]!=0x00) {
-					buff[strlen(buff)+1] = 0;
-					buff[strlen(buff)]   = file->Buffer[pos+i];
-					i++;
-				}
-				smfprintf(di, "%s\n",buff);
-				EncodeUnicode(info->Entries[info->EntriesNum].File.Name,buff,strlen(buff));
-				break;
-			case 0xAE:
-				while (file->Buffer[pos+i]!=0x00) i++;
-				break;
-			case 0xC0:
-				i++;
-				i++;
-				buff[0] = 0;
-				smfprintf(di, "      SMIL CID      : ");
-				while (file->Buffer[pos+i]!=0x00) {
-					buff[strlen(buff)+1] = 0;
-					buff[strlen(buff)]   = file->Buffer[pos+i];
-					i++;
-				}
-				smfprintf(di, "%s\n",buff);
-				EncodeUnicode(info->Entries[info->EntriesNum].SMIL,buff,strlen(buff));
-				break;
-			default:
-				smfprintf(di, "unknown3 %02x\n",file->Buffer[pos+i]);
-			}
-			i++;
-		}
-		pos+=i;
-
-		/* data */
-		info->Entries[info->EntriesNum].File.Buffer = (unsigned char *)realloc(info->Entries[info->EntriesNum].File.Buffer,len3);
-		info->Entries[info->EntriesNum].File.Used   = len3;
-		memcpy(info->Entries[info->EntriesNum].File.Buffer,file->Buffer+pos,len3);
-
+		/* The CLI also passes text attachments to NUL-terminated decoders. */
+		buffer = realloc(entry->File.Buffer, data_length + 1);
+		if (buffer == NULL) return ERR_MOREMEMORY;
+		memcpy(buffer, file->Buffer + end, data_length);
+		buffer[data_length] = 0;
+		entry->File.Buffer = buffer;
+		entry->File.Used = data_length;
 		info->EntriesNum++;
-		pos+=len3;
+		pos = end + data_length;
 	}
 	return ERR_NONE;
 }

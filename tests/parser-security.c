@@ -83,6 +83,34 @@ static void check_siemens_bmp(const unsigned char *data, size_t length,
 }
 #endif
 
+static void check_mms_parts(void)
+{
+	unsigned char message[] = {
+		0x84, 0xA3, 2,               /* Multipart/mixed, two parts. */
+		10, 2,                       /* First part header and payload sizes. */
+		4, 0x83, 0x85, 'a', 0,       /* Text/plain with a name parameter. */
+		0xC0, 0x22, 'i', 'd', 0,     /* Content ID. */
+		'h', 'i',
+		1, 0, 0x87,                  /* Empty vCard part. */
+	};
+	GSM_File file = {0};
+	GSM_EncodedMultiPartMMSInfo info = {0};
+
+	file.Buffer = message;
+	file.Used = sizeof(message);
+	test_result(GSM_DecodeMMSFileToMultiPart(GSM_GetGlobalDebug(), &file, &info) == ERR_NONE);
+	test_result(info.EntriesNum == 2);
+	test_result(strcmp(DecodeUnicodeString(info.Entries[0].ContentType), "text/plain") == 0);
+	test_result(strcmp(DecodeUnicodeString(info.Entries[0].File.Name), "a") == 0);
+	test_result(strcmp(DecodeUnicodeString(info.Entries[0].SMIL), "id") == 0);
+	test_result(info.Entries[0].File.Used == 2);
+	test_result(strcmp(info.Entries[0].File.Buffer, "hi") == 0);
+	test_result(strcmp(DecodeUnicodeString(info.Entries[1].ContentType), "text/x-vCard") == 0);
+	test_result(info.Entries[1].File.Used == 0);
+	test_result(info.Entries[1].File.Buffer != NULL && info.Entries[1].File.Buffer[0] == 0);
+	GSM_ClearMMSMultiPart(&info);
+}
+
 int main(void)
 {
 	char ringtone[2000];
@@ -139,5 +167,6 @@ int main(void)
 #ifdef GSM_ENABLE_ATGEN
 	check_siemens_bmp(long_frame, sizeof(long_frame), ERR_UNKNOWNRESPONSE, 0);
 #endif
+	check_mms_parts();
 	return 0;
 }
