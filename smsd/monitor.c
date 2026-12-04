@@ -192,7 +192,7 @@ void process_commandline(int argc, char **argv, SMSD_Parameters * params)
 #endif
 
 static void print_status(GSM_SMSDConfig *config, const GSM_SMSDStatus *status,
-			 gboolean use_log)
+			 const char *iccid, gboolean use_log)
 {
 	if (compact) {
 		printf("%s;%s;%s;%s;%d;%d;%d;%d;%d;%s\n",
@@ -205,7 +205,7 @@ static void print_status(GSM_SMSDConfig *config, const GSM_SMSDStatus *status,
 		       status->Failed,
 		       status->Charge.BatteryPercent,
 		       status->Network.SignalPercent,
-		       status->ICCID);
+		       iccid);
 		fflush(stdout);
 	} else if (use_log) {
 		SMSD_Log(DEBUG_INFO, config,
@@ -214,7 +214,7 @@ static void print_status(GSM_SMSDConfig *config, const GSM_SMSDStatus *status,
 			 status->PhoneID,
 			 status->IMEI,
 			 status->IMSI,
-			 status->ICCID,
+			 iccid,
 			 status->Sent,
 			 status->Received,
 			 status->Failed,
@@ -225,7 +225,7 @@ static void print_status(GSM_SMSDConfig *config, const GSM_SMSDStatus *status,
 		printf("PhoneID: %s\n", status->PhoneID);
 		printf("IMEI: %s\n", status->IMEI);
 		printf("IMSI: %s\n", status->IMSI);
-		printf("ICCID: %s\n", status->ICCID);
+		printf("ICCID: %s\n", iccid);
 		printf("Sent: %d\n", status->Sent);
 		printf("Received: %d\n", status->Received);
 		printf("Failed: %d\n", status->Failed);
@@ -241,6 +241,7 @@ int main(int argc, char **argv)
 	GSM_Error error;
 	GSM_SMSDConfig *config;
 	GSM_SMSDStatus status;
+	char iccid[GSM_MAX_INFO_LENGTH + 1];
 	const char program_name[] = "gammu-smsd-monitor";
 	SMSD_Parameters params = {
 		NULL,
@@ -301,7 +302,11 @@ int main(int argc, char **argv)
 			SMSD_FreeConfig(config);
 			return 3;
 		}
-		print_status(config, &status, params.use_log);
+		/* The ICCID is optional, print the status without it */
+		if (SMSD_GetSIMICCID(config, iccid) != ERR_NONE) {
+			iccid[0] = 0;
+		}
+		print_status(config, &status, iccid, params.use_log);
 		sleep(delay_seconds);
 	}
 

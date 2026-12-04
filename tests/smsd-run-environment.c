@@ -55,7 +55,7 @@ int main(void)
 {
 	GSM_MultiSMSMessage sms;
 	GSM_SMSDConfig config;
-	GSM_SMSDStatus status;
+	GSM_SMSDSharedStatus status;
 	GSM_StringArray sent_ids;
 
 	memset(&sms, 0, sizeof(sms));
@@ -120,10 +120,10 @@ int main(void)
 	set_test_environment("DECODED_1_TEXT", "stale");
 	set_test_environment("DECODED_1_MMS_SENDER", "stale");
 	config.PhoneID = "modem-b";
-	strcpy(status.IMEI, "490154203237518");
-	strcpy(status.IMSI, "001010123456789");
+	strcpy(status.Public.IMEI, "490154203237518");
+	strcpy(status.Public.IMSI, "001010123456789");
 	strcpy(status.ICCID, "8900101234567890123");
-	config.Status = &status;
+	config.Status = &status.Public;
 	SMSD_RunOnEnvironment(NULL, &config, NULL, FALSE);
 	check_environment("PHONE_ID", "modem-b");
 	check_environment("PHONE_IMEI", "490154203237518");

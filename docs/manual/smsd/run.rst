@@ -66,24 +66,27 @@ Global variables
 
     .. versionadded:: 1.46.0
 
-    IMEI of the phone (modem), as read when SMSD connected to it. Empty
-    when the hook runs before that, for example on an initialization
-    failure. Available to all ``RunOn`` directives.
+    IMEI of the phone (modem). Available to all ``RunOn`` directives.
+
+    This and the following two variables are read once, at the first
+    successful connection after SMSD starts, and are not read again when
+    SMSD reconnects to the phone. They are empty when the hook runs before
+    that, for example on an initialization failure, or when SMSD could not
+    read the IMEI or IMSI at that connection.
 
 .. envvar:: SIM_IMSI
 
     .. versionadded:: 1.46.0
 
-    IMSI of the SIM card, as read when SMSD connected to the phone.
-    Available to all ``RunOn`` directives.
+    IMSI of the SIM card. Available to all ``RunOn`` directives.
 
 .. envvar:: SIM_ICCID
 
     .. versionadded:: 1.46.0
 
-    ICCID (the serial number printed on the SIM card), as read when SMSD
-    connected to the phone. Empty when the phone does not support
-    reading it. Available to all ``RunOn`` directives.
+    ICCID (the serial number printed on the SIM card). Also empty when the
+    phone does not support reading it. Available to all ``RunOn``
+    directives.
 
 Per message variables
 +++++++++++++++++++++
