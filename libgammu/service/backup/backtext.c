@@ -1902,21 +1902,19 @@ static void ReadPbkEntry(INI_Section *file_info, char *section, GSM_MemoryEntry 
 	char			*readvalue=NULL;
 	int			num=0,i=0;
 	INI_Entry		*e;
+	const int max_sms = sizeof(Pbk->Entries[0].SMSList) / sizeof(Pbk->Entries[0].SMSList[0]);
 
 	Pbk->EntriesNum = 0;
 	e = INI_FindLastSectionEntry(file_info, section, UseUnicode);
 
-	while (e != NULL) {
+	while (e != NULL && Pbk->EntriesNum < GSM_PHONEBOOK_ENTRIES) {
+		const char *entry_name = UseUnicode ? DecodeUnicodeString(e->EntryName) : (const char *)e->EntryName;
+
 		num = -1;
-		if (UseUnicode) {
-			sprintf(buffer,"%s",DecodeUnicodeString(e->EntryName));
-		} else {
-			sprintf(buffer,"%s",e->EntryName);
-		}
-		if (strlen(buffer) == 11) {
-			if (strncasecmp("Entry", buffer,   5) == 0 &&
-			    strncasecmp("Type",  buffer+7, 4) == 0) {
-				num = atoi(buffer+5);
+		if (strlen(entry_name) == 11) {
+			if (strncasecmp("Entry", entry_name,   5) == 0 &&
+			    strncasecmp("Type",  entry_name+7, 4) == 0) {
+				num = atoi(entry_name+5);
 			}
 		}
 		e = e->Prev;
@@ -2181,24 +2179,16 @@ loadtext:
 				Pbk->Entries[Pbk->EntriesNum].VoiceTag = atoi(readvalue);
 			}
 			i = 0;
-			while (1) {
-				Pbk->Entries[Pbk->EntriesNum].SMSList[i] = 0;
+			/* Leave room for the SMS list terminator. */
+			while (i < max_sms - 1) {
 				sprintf(buffer,"Entry%02iSMSList%02i",num,i);
 				readvalue = ReadCFGText(file_info, section, buffer, UseUnicode);
-				if (readvalue==NULL) {
-					free(readvalue);
-					break;
-				}
-				Pbk->Entries[Pbk->EntriesNum].SMSList[i] = atoi(readvalue);
-				free(readvalue);
-				i++;
+				if (readvalue == NULL) break;
+				Pbk->Entries[Pbk->EntriesNum].SMSList[i++] = atoi(readvalue);
 			}
+			Pbk->Entries[Pbk->EntriesNum].SMSList[i] = 0;
 loaddone:
 			Pbk->EntriesNum ++;
-			if (Pbk->EntriesNum >= GSM_PHONEBOOK_ENTRIES) {
-				Pbk->EntriesNum--;
-				return;
-			}
 		}
 	}
 }
