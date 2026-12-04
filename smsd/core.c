@@ -669,6 +669,7 @@ GSM_SMSDConfig *SMSD_NewConfig(const char *name)
 	Config->debug_level = 0;
 	Config->ServiceName = NULL;
 	Config->Service = NULL;
+	Config->Status = NULL;
 	Config->files_retries = NULL;
 	Config->IgnoredMessages = 0;
 	Config->ProcessedSMSUsed = 0;
@@ -1524,6 +1525,9 @@ void SMSD_RunOnEnvironment(GSM_MultiSMSMessage *sms, GSM_SMSDConfig *Config, con
 	memset(&empty_datetime, 0, sizeof(empty_datetime));
 	SMSD_ClearRunOnEnvironment();
 	setenv("PHONE_ID", Config->PhoneID == NULL ? "" : Config->PhoneID, 1);
+	setenv("PHONE_IMEI", Config->Status == NULL ? "" : Config->Status->IMEI, 1);
+	setenv("SIM_IMSI", Config->Status == NULL ? "" : Config->Status->IMSI, 1);
+	setenv("SIM_ICCID", Config->Status == NULL ? "" : SMSD_STATUS_ICCID(Config), 1);
 
 	if (sms == NULL) {
 		setenv("SMS_MESSAGES", "0", 1);
@@ -2478,7 +2482,7 @@ GSM_Error SMSD_InitSharedMemory(GSM_SMSDConfig *Config, gboolean writable)
 {
 #ifdef HAVE_SHM
 	/* Allocate world redable SHM segment */
-	Config->shm_handle = shmget(Config->shm_key, sizeof(GSM_SMSDStatus), writable ? (IPC_CREAT | S_IRWXU | S_IRGRP | S_IROTH) : 0);
+	Config->shm_handle = shmget(Config->shm_key, sizeof(GSM_SMSDSharedStatus), writable ? (IPC_CREAT | S_IRWXU | S_IRGRP | S_IROTH) : 0);
 	if (Config->shm_handle == -1) {
 		if (writable) {
 			SMSD_Terminate(Config, "Failed to allocate shared memory segment!", ERR_NONE, TRUE, -1);
@@ -2503,7 +2507,7 @@ GSM_Error SMSD_InitSharedMemory(GSM_SMSDConfig *Config, gboolean writable)
 		SMSD_Log(DEBUG_INFO, Config, "Mapped POSIX RO shared memory at %p", Config->Status);
 	}
 #elif defined(WIN32)
-	Config->map_handle = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, writable ? PAGE_READWRITE : PAGE_READONLY, 0, sizeof(GSM_SMSDStatus), Config->map_key);
+	Config->map_handle = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, writable ? PAGE_READWRITE : PAGE_READONLY, 0, sizeof(GSM_SMSDSharedStatus), Config->map_key);
 	if (Config->map_handle == NULL) {
 		if (writable) {
 			SMSD_Terminate(Config, "Failed to allocate shared memory segment!", ERR_NONE, TRUE, -1);
@@ -2513,7 +2517,7 @@ GSM_Error SMSD_InitSharedMemory(GSM_SMSDConfig *Config, gboolean writable)
 			return ERR_NOTRUNNING;
 		}
 	}
-	Config->Status = MapViewOfFile(Config->map_handle, writable ? FILE_MAP_ALL_ACCESS : FILE_MAP_READ, 0, 0, sizeof(GSM_SMSDStatus));
+	Config->Status = MapViewOfFile(Config->map_handle, writable ? FILE_MAP_ALL_ACCESS : FILE_MAP_READ, 0, 0, sizeof(GSM_SMSDSharedStatus));
 	if (Config->Status == NULL) {
 		if (writable) {
 			SMSD_Terminate(Config, "Failed to map shared memory!", ERR_NONE, TRUE, -1);
@@ -2532,7 +2536,7 @@ GSM_Error SMSD_InitSharedMemory(GSM_SMSDConfig *Config, gboolean writable)
 	if (writable) {
 		return ERR_NOTSUPPORTED;
 	}
-	Config->Status = malloc(sizeof(GSM_SMSDStatus));
+	Config->Status = malloc(sizeof(GSM_SMSDSharedStatus));
 	if (Config->Status == NULL) {
 		SMSD_Terminate(Config, "Failed to map shared memory segment!", ERR_NONE, TRUE, -1);
 		return ERR_UNKNOWN;
@@ -2558,6 +2562,7 @@ GSM_Error SMSD_InitSharedMemory(GSM_SMSDConfig *Config, gboolean writable)
 		Config->Status->Sent = 0;
 		Config->Status->IMEI[0] = 0;
 		Config->Status->IMSI[0] = 0;
+		SMSD_STATUS_ICCID(Config)[0] = 0;
 	}
 	return ERR_NONE;
 }
@@ -2879,6 +2884,12 @@ GSM_Error SMSD_MainLoop(GSM_SMSDConfig *Config, gboolean exit_on_failure, int ma
 						errors++;
 					} else {
 						errors = 0;
+						/* Optional, many phones do not report it */
+						error = GSM_GetSIMICCID(Config->gsm, SMSD_STATUS_ICCID(Config));
+						if (error != ERR_NONE) {
+							SMSD_LogError(DEBUG_INFO, Config, "Can not read SIM ICCID", error);
+							SMSD_STATUS_ICCID(Config)[0] = 0;
+						}
 						error = Config->Service->InitAfterConnect(Config);
 						if (error!=ERR_NONE) {
 							if (Config->RunOnFailure != NULL) {
@@ -3057,6 +3068,29 @@ GSM_Error SMSD_GetStatus(GSM_SMSDConfig *Config, GSM_SMSDStatus *status)
 		return error;
 	}
 	return ERR_NONE;
+}
+
+GSM_Error SMSD_GetSIMICCID(GSM_SMSDConfig *Config, char *ICCID)
+{
+	GSM_Error error;
+	/* Check for local instance */
+	if (Config->running) {
+		strcpy(ICCID, SMSD_STATUS_ICCID(Config));
+		return ERR_NONE;
+	}
+
+	/* Init shared memory */
+	error = SMSD_InitSharedMemory(Config, FALSE);
+	if (error != ERR_NONE) {
+		return error;
+	}
+
+	/* Copy data from shared memory */
+	strncpy(ICCID, SMSD_STATUS_ICCID(Config), GSM_MAX_INFO_LENGTH);
+	ICCID[GSM_MAX_INFO_LENGTH] = 0;
+
+	/* Free shared memory */
+	return SMSD_FreeSharedMemory(Config, FALSE);
 }
 
 GSM_Error SMSD_NoneFunction(void)

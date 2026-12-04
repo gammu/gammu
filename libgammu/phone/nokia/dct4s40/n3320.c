@@ -283,7 +283,8 @@ GSM_Phone_Functions N3320Phone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTSUPPORTED 			/*	GetSIMICCID		*/
 };
 
 #endif

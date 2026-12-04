@@ -1784,7 +1784,8 @@ GSM_Phone_Functions N7110Phone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTSUPPORTED 			/*	GetSIMICCID		*/
 };
 
 #endif

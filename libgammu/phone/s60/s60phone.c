@@ -2192,7 +2192,8 @@ GSM_Phone_Functions S60Phone = {
 	S60_GetScreenshot,
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect		*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTIMPLEMENTED 			/*	GetSIMICCID		*/
 };
 #endif
 

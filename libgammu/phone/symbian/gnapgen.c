@@ -2015,7 +2015,8 @@ GSM_Phone_Functions GNAPGENPhone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTSUPPORTED 			/*	GetSIMICCID		*/
 };
 
 #endif

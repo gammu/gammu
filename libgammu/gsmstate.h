@@ -1383,6 +1383,12 @@ typedef struct {
 	 * API action hook, executed before API call
 	 */
 	GSM_Error (*PreAPICall)(GSM_StateMachine *s);
+	/**
+	 * Gets SIM ICCID from phone.
+	 *
+	 * Kept last so that the existing members keep their offsets.
+	 */
+	GSM_Error (*GetSIMICCID)	(GSM_StateMachine *s, char *ICCID);
 } GSM_Phone_Functions;
 
 	extern GSM_Phone_Functions NAUTOPhone;

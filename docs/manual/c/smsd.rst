@@ -3,6 +3,7 @@ SMSD
 
 .. doxygenfunction:: SMSD_InjectSMS
 .. doxygenfunction:: SMSD_GetStatus
+.. doxygenfunction:: SMSD_GetSIMICCID
 .. doxygenfunction:: SMSD_Shutdown
 .. doxygenfunction:: SMSD_ReadConfig
 .. doxygenfunction:: SMSD_MainLoop

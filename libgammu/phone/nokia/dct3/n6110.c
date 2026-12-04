@@ -2937,7 +2937,8 @@ GSM_Phone_Functions N6110Phone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+        NOTSUPPORTED                    /*      GetSIMICCID             */
 };
 
 #endif

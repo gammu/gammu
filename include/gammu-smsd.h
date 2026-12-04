@@ -113,6 +113,22 @@ GSM_Error SMSD_InjectSMS(GSM_SMSDConfig * Config, GSM_MultiSMSMessage * sms, cha
 GSM_Error SMSD_GetStatus(GSM_SMSDConfig * Config, GSM_SMSDStatus * status);
 
 /**
+ * Gets the ICCID of the SIM card in the phone SMSD is using.
+ *
+ * The ICCID is not part of GSM_SMSDStatus, so that the size of
+ * that structure does not change for existing programs.
+ *
+ * \param Config SMSD configuration pointer.
+ * \param ICCID Buffer of at least GSM_MAX_INFO_LENGTH + 1 bytes, where
+ * the ICCID is stored. It is empty if the phone could not report it.
+ *
+ * \return Error code
+ *
+ * \ingroup SMSD
+ */
+GSM_Error SMSD_GetSIMICCID(GSM_SMSDConfig * Config, char *ICCID);
+
+/**
  * Flags SMSD daemon to terminate itself gracefully.
  *
  * \param Config Pointer to SMSD configuration data.
