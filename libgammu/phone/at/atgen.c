@@ -5256,7 +5256,7 @@ GSM_Error ATGEN_ReplyGetSIMIMSI(GSM_Protocol_Message *msg, GSM_StateMachine *s)
 
 	switch (Priv->ReplyState) {
 	case AT_Reply_OK:
-		/* Callers pass a buffer of GSM_MAX_INFO_LENGTH bytes */
+		/* Assumes the caller's buffer holds GSM_MAX_INFO_LENGTH bytes */
 		if (GetLineLength(msg->Buffer, &Priv->Lines, 2) >= GSM_MAX_INFO_LENGTH) {
 			smprintf(s, "IMSI too long!\n");
 			return ERR_MOREMEMORY;
