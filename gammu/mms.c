@@ -39,7 +39,7 @@ void DecodeMMSFile(GSM_File *file, int num)
 {
 	int				i;
 	size_t Pos;
-	char				buff[200];
+	char				buff[4 * GSM_MAX_FILENAME_LENGTH + 32];
 	GSM_EncodedMultiPartMMSInfo 	info;
 	GSM_Error			error;
 	FILE				*file2;
@@ -62,6 +62,7 @@ void DecodeMMSFile(GSM_File *file, int num)
 	GSM_ClearMMSMultiPart(&info);
 
 	error = GSM_DecodeMMSFileToMultiPart(GSM_GetDebug(gsm), file, &info);
+	if (error != ERR_NONE) GSM_ClearMMSMultiPart(&info);
 	if (error == ERR_FILENOTSUPPORTED) {
 		printf_warn("%s\n", _("Some MMS file features unknown for Gammu decoder"));
 		return;
@@ -129,8 +130,17 @@ void DecodeMMSFile(GSM_File *file, int num)
 			if (error == ERR_NONE) PrintCalendar(&Calendar);
 		}
 		if (num != -1 && answer_yes("%s", _("Do you want to save this attachment?"))) {
-			sprintf(buff,"%i_%i_%s",num,i+1,DecodeUnicodeString(info.Entries[i].File.Name));
+			int length = snprintf(buff, sizeof(buff), "%i_%i_%s", num, i + 1,
+					      DecodeUnicodeString(info.Entries[i].File.Name));
+			if (length < 0 || (size_t)length >= sizeof(buff)) {
+				printf_err("%s\n", _("Attachment filename is too long"));
+				continue;
+			}
 			file2 = GSM_OpenPrivateFile(buff, "wb");
+			if (file2 == NULL) {
+				printf_err(_("Error while saving to file %s!\n"), buff);
+				continue;
+			}
 			if (fwrite(info.Entries[i].File.Buffer, 1, info.Entries[i].File.Used, file2) != info.Entries[i].File.Used) {
 				printf_err(_("Error while saving to file %s!\n"), buff);
 			} else {
