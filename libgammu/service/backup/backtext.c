@@ -136,7 +136,7 @@ char *ReadLinkedBackupText(INI_Section *file_info, const char *section, const ch
 	char		buffer2[300];
 	char			*readvalue;
 	int			i;
-	char *result = NULL;
+	char *result = NULL, *expanded;
 	size_t len, cursize = 0, pos = 0;
 
 	i=0;
@@ -149,8 +149,12 @@ char *ReadLinkedBackupText(INI_Section *file_info, const char *section, const ch
 		len = strlen(readvalue);
 		if (pos + len + 1 >= cursize) {
 			cursize += len + 100;
-			result = (char *)realloc(result, cursize);
-			if (result == NULL) return NULL;
+			expanded = realloc(result, cursize);
+			if (expanded == NULL) {
+				free(result);
+				return NULL;
+			}
+			result = expanded;
 		}
 
 		strcpy(result + pos, readvalue);
@@ -273,13 +277,13 @@ static gboolean ReadBackupTextLen(INI_Section *file_info, const char *section, c
 		readvalue = ReadCFGText(file_info, section, paramname, UseUnicode);
 		if (readvalue!=NULL) {
 			dbgprintf(NULL, "Cfg read: %s %ld\n",readvalue,(long)strlen(readvalue));
-			if (strlen(readvalue) >= maxlen - 1) {
-				ret = FALSE;
-				dbgprintf(NULL, "String too long!\n");
+			source_length = strlen(readvalue);
+			decoded_length = source_length / 2;
+			if (source_length % 4 != 0 || decoded_length > maxlen - 2 ||
+			    !DecodeHexBin(myvalue, readvalue, source_length)) {
+				goto invalid_text;
 			}
-			DecodeHexBin (myvalue, readvalue, MIN(strlen(readvalue), maxlen - 1));
-			myvalue[strlen(readvalue)/2]=0;
-			myvalue[strlen(readvalue)/2+1]=0;
+			myvalue[decoded_length + 1] = 0;
 			dbgprintf(NULL, "Cfg decoded: %s\n",DecodeUnicodeString(myvalue));
 		} else {
 			strcpy(paramname,myname);
@@ -2934,38 +2938,44 @@ static GSM_Error ReadWAPSettingsEntry(INI_Section *file_info, char *section, GSM
 	return ERR_NONE;
 }
 
-static void ReadRingtoneEntry(INI_Section *file_info, char *section, GSM_Ringtone *ringtone, gboolean UseUnicode)
+static GSM_Error ReadRingtoneEntry(INI_Section *file_info, char *section, GSM_Ringtone *ringtone, gboolean UseUnicode)
 {
-	unsigned char buffer[10000]={0}, *readvalue=NULL;
-	char *buffer2=NULL;
+	const char *key;
+	char *text, *value;
+	size_t length;
 
-	sprintf(buffer,"Name");
-	ReadBackupText(file_info, section, buffer, ringtone->Name,UseUnicode);
-	ringtone->Location = 0;
-	sprintf(buffer,"Location");
-	readvalue = ReadCFGText(file_info, section, buffer, UseUnicode);
-	if (readvalue!=NULL) ringtone->Location = atoi(readvalue);
-	sprintf(buffer,"NokiaBinary00");
-	readvalue = ReadCFGText(file_info, section, buffer, UseUnicode);
-	if (readvalue!=NULL) {
-		ringtone->Format = RING_NOKIABINARY;
-		buffer2 = ReadLinkedBackupText(file_info, section, "NokiaBinary", UseUnicode);
-		DecodeHexBin (ringtone->NokiaBinary.Frame, buffer2, strlen(buffer2));
-		ringtone->NokiaBinary.Length = strlen(buffer2)/2;
-		free(buffer2);
-		buffer2=NULL;
-	}
-	sprintf(buffer,"Pure Midi00");
-	readvalue = ReadCFGText(file_info, section, buffer, UseUnicode);
-	if (readvalue!=NULL) {
+	ReadBackupText(file_info, section, "Name", ringtone->Name, UseUnicode);
+	value = ReadCFGText(file_info, section, "Location", UseUnicode);
+	ringtone->Location = value == NULL ? 0 : atoi(value);
+
+	if (ReadCFGText(file_info, section, "Pure Midi00", UseUnicode) != NULL) {
+		key = "Pure Midi";
 		ringtone->Format = RING_MIDI;
-		buffer2 = ReadLinkedBackupText(file_info, section, "Pure Midi", UseUnicode);
-		DecodeHexBin (ringtone->NokiaBinary.Frame, buffer2, strlen(buffer2));
-		ringtone->NokiaBinary.Length = strlen(buffer2)/2;
-		free(buffer2);
-		buffer2=NULL;
+	} else if (ReadCFGText(file_info, section, "NokiaBinary00", UseUnicode) != NULL) {
+		key = "NokiaBinary";
+		ringtone->Format = RING_NOKIABINARY;
+	} else {
+		ringtone->Format = RING_NOTETONE;
+		ringtone->NoteTone.AllNotesScale = FALSE;
+		ringtone->NoteTone.NrCommands = 0;
+		ringtone->NokiaBinary.Length = 0;
+		return ERR_NONE;
 	}
 
+	text = ReadLinkedBackupText(file_info, section, key, UseUnicode);
+	if (text == NULL) return ERR_MOREMEMORY;
+
+	length = strlen(text);
+	/* Decode in place so the trailing NUL does not take space in Frame. */
+	if (length % 2 != 0 || length / 2 > sizeof(ringtone->NokiaBinary.Frame) ||
+	    !DecodeHexBin(text, text, length)) {
+		free(text);
+		return ERR_CORRUPTED;
+	}
+	ringtone->NokiaBinary.Length = length / 2;
+	memcpy(ringtone->NokiaBinary.Frame, text, ringtone->NokiaBinary.Length);
+	free(text);
+	return ERR_NONE;
 }
 
 static void ReadProfileEntry(INI_Section *file_info, char *section, GSM_Profile *Profile, gboolean UseUnicode)
@@ -3613,7 +3623,8 @@ GSM_Error LoadBackup(const char *FileName, GSM_Backup *backup)
 				dbgprintf(NULL, "Increase GSM_BACKUP_MAX_RINGTONES\n");
 				goto fail_memory;
 			}
-			ReadRingtoneEntry(file_info, h->SectionName, backup->Ringtone[num],UseUnicode);
+			error = ReadRingtoneEntry(file_info, h->SectionName, backup->Ringtone[num], UseUnicode);
+			if (error != ERR_NONE) goto fail_error;
 			num++;
                 }
         }
