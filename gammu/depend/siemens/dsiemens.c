@@ -303,7 +303,7 @@ void ATSIEMENSActivateNetmon(int argc, char *argv[])
 	GSM_MemoryEntry	 pbk;
 	GSM_Error error;
 	int 		 netmon_type, pbk_maxlocation;
-	char 		 imsi[15], NetMonCode[32];
+	char 		 imsi[GSM_MAX_INFO_LENGTH], NetMonCode[32];
 
 	GSM_Init(TRUE);
 	if (CheckSiemens()==ERR_NOTSUPPORTED) Print_Error(ERR_NOTSUPPORTED);
