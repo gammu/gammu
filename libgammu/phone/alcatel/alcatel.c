@@ -4101,7 +4101,6 @@ GSM_Phone_Functions ALCATELPhone = {
 	NOTSUPPORTED,			/* 	GetHardware		*/
 	NOTSUPPORTED,			/* 	GetPPM			*/
 	ALCATEL_GetSIMIMSI,
-	ALCATEL_GetSIMICCID,
 	ALCATEL_GetDateTime,
 	ALCATEL_SetDateTime,
 	ALCATEL_GetAlarm,
@@ -4226,7 +4225,8 @@ GSM_Phone_Functions ALCATELPhone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	ALCATEL_GetSIMICCID
 };
 
 #endif

@@ -933,7 +933,7 @@ GSM_Error GSM_GetSIMIMSI(GSM_StateMachine * s, char *IMSI);
  * Trailing padding (F) is removed, so the result contains only digits.
  *
  * \param s State machine pointer.
- * \param ICCID Buffer of at least \ref GSM_MAX_INFO_LENGTH bytes.
+ * \param ICCID Buffer of at least GSM_MAX_INFO_LENGTH bytes.
  *
  * \return Error code
  *

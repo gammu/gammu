@@ -2068,7 +2068,6 @@ GSM_Phone_Functions S60Phone = {
 	NOTIMPLEMENTED,			/*	GetHardware		*/
 	NOTIMPLEMENTED,			/*	GetPPM			*/
 	NOTIMPLEMENTED,			/*	GetSIMIMSI		*/
-	NOTIMPLEMENTED,			/*	GetSIMICCID		*/
 	NOTIMPLEMENTED,			/*	GetDateTime		*/
 	NOTIMPLEMENTED,			/*	SetDateTime		*/
 	NOTIMPLEMENTED,			/*	GetAlarm		*/
@@ -2193,7 +2192,8 @@ GSM_Phone_Functions S60Phone = {
 	S60_GetScreenshot,
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect		*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTIMPLEMENTED 			/*	GetSIMICCID		*/
 };
 #endif
 

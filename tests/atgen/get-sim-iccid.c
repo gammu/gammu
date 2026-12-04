@@ -81,6 +81,10 @@ int main(void)
 		"\r\nERROR\r\n",
 		"\r\n+CRSM: 144,0,\"98000121436587092\"\r\n\r\nOK\r\n"};
 
+	const char *crsm_truncated[] = {
+		"\r\nERROR\r\n",
+		"\r\n+CRSM: 144,0,\"980001214365870921\"\r\n\r\nOK\r\n"};
+
 	/* No SIM: reported as such, no fallback */
 	const char *no_sim[] = {"\r\n+CME ERROR: 10\r\n"};
 
@@ -100,6 +104,7 @@ int main(void)
 	CHECK("crsm-file-not-found", crsm_file_not_found, CRSM, ERR_NOTSUPPORTED, NULL);
 	CHECK("crsm-error", crsm_error, CRSM, ERR_NOTSUPPORTED, NULL);
 	CHECK("crsm-invalid", crsm_invalid, CRSM, ERR_UNKNOWNRESPONSE, NULL);
+	CHECK("crsm-truncated", crsm_truncated, CRSM, ERR_UNKNOWNRESPONSE, NULL);
 
 	CHECK("no-sim", no_sim, CCID, ERR_NOSIM, NULL);
 

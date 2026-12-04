@@ -1891,7 +1891,6 @@ GSM_Phone_Functions GNAPGENPhone = {
 	GNAPGEN_GetHW,
 	NOTSUPPORTED,			/*	GetPPM			*/
 	NOTSUPPORTED,			/*	GetSIMIMSI		*/
-	NOTSUPPORTED,			/*	GetSIMICCID		*/
 	GNAPGEN_GetDateTime,
 	NOTSUPPORTED,			/*	SetDateTime		*/
 	GNAPGEN_GetAlarm,
@@ -2016,7 +2015,8 @@ GSM_Phone_Functions GNAPGENPhone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTSUPPORTED 			/*	GetSIMICCID		*/
 };
 
 #endif

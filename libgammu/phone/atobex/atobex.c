@@ -1562,7 +1562,6 @@ GSM_Phone_Functions ATOBEXPhone = {
 	NOTSUPPORTED,			/* 	GetHardware		*/
 	NOTSUPPORTED,			/* 	GetPPM			*/
 	ATOBEX_GetSIMIMSI,
-	ATOBEX_GetSIMICCID,
 	ATOBEX_GetDateTime,
 	ATOBEX_SetDateTime,
 	ATOBEX_GetAlarm,
@@ -1687,7 +1686,8 @@ GSM_Phone_Functions ATOBEXPhone = {
 	SONYERICSSON_GetScreenshot,			/* 	GetScreenshot		*/
 	ATOBEX_SetPower,
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	ATOBEX_GetSIMICCID
 };
 
 #endif
