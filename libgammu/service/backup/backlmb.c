@@ -223,10 +223,19 @@ fail:
 	return ERR_WRITING_FILE;
 }
 
-static GSM_Error LoadLMBCallerEntry(unsigned char *buffer UNUSED, unsigned char *buffer2, GSM_Backup *backup)
+static GSM_Error LoadLMBCallerEntry(unsigned char *buffer2, size_t blocksize, GSM_Backup *backup)
 {
 	GSM_Bitmap 	bitmap;
 	int 		num;
+	size_t		textlen, bitmap_offset;
+
+	if (blocksize < 2) return ERR_CORRUPTED;
+	textlen = buffer2[1];
+	bitmap_offset = textlen + 10;
+	if (textlen >= sizeof(bitmap.Text) / 2 || bitmap_offset > blocksize ||
+	    blocksize - bitmap_offset < PHONE_GetBitmapSize(GSM_NokiaCallerLogo, 0, 0)) {
+		return ERR_CORRUPTED;
+	}
 
 #ifdef DEBUG
 	dbgprintf(NULL, "Number %i, name \"", buffer2[0]+1);
@@ -243,11 +252,11 @@ static GSM_Error LoadLMBCallerEntry(unsigned char *buffer UNUSED, unsigned char 
   	bitmap.Location		= buffer2[0] + 1;
 	bitmap.Type		= GSM_CallerGroupLogo;
 	bitmap.DefaultRingtone 	= FALSE;
-	bitmap.RingtoneID		= buffer2[buffer2[1]+2];
+	bitmap.RingtoneID		= buffer2[textlen + 2];
 	bitmap.FileSystemRingtone = FALSE;
 	bitmap.PictureID = 0;
 
-	EncodeUnicode(bitmap.Text,buffer2+2,buffer2[1]);
+	EncodeUnicode(bitmap.Text, buffer2 + 2, textlen);
 	if (bitmap.Text[0] == 0x00 && bitmap.Text[1] == 0x00) {
 		bitmap.DefaultName = TRUE;
 	} else {
@@ -255,10 +264,10 @@ static GSM_Error LoadLMBCallerEntry(unsigned char *buffer UNUSED, unsigned char 
 	}
 
 	bitmap.BitmapEnabled = FALSE;
-	if (buffer2[buffer2[1]+3]==1) bitmap.BitmapEnabled=TRUE;
+	if (buffer2[textlen + 3]==1) bitmap.BitmapEnabled=TRUE;
 
 	bitmap.DefaultBitmap = FALSE;
-	PHONE_DecodeBitmap(GSM_NokiaCallerLogo, buffer2+(buffer2[1]+10), &bitmap);
+	PHONE_DecodeBitmap(GSM_NokiaCallerLogo, buffer2 + bitmap_offset, &bitmap);
 
 #ifdef DEBUG
 	dbgprintf(NULL, "Caller logo\n");
@@ -471,7 +480,7 @@ GSM_Error LoadLMB(const char *FileName, GSM_Backup *backup)
 			}
 		}
 		if (memcmp(buffer, "CGR ",4)==0) {
-			error = LoadLMBCallerEntry(buffer, buffer2, backup);
+			error = LoadLMBCallerEntry(buffer2, blocksize, backup);
 			if (error != ERR_NONE) {
 				fclose(file);
 				return error;

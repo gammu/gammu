@@ -2975,6 +2975,7 @@ static void ReadProfileEntry(INI_Section *file_info, char *section, GSM_Profile 
 	gboolean		unknown;
 	int			num=0,j=0;
 	INI_Entry		*e;
+	const size_t max_features = sizeof(Profile->FeatureID) / sizeof(Profile->FeatureID[0]);
 
 	sprintf(buffer,"Name");
 	ReadBackupText(file_info, section, buffer, Profile->Name,UseUnicode);
@@ -3000,15 +3001,12 @@ static void ReadProfileEntry(INI_Section *file_info, char *section, GSM_Profile 
 
 	Profile->FeaturesNumber = 0;
 	e = INI_FindLastSectionEntry(file_info, section, UseUnicode);
-	while (e != NULL) {
+	while (e != NULL && (size_t)Profile->FeaturesNumber < max_features) {
+		const char *entry_name = UseUnicode ? DecodeUnicodeString(e->EntryName) : (const char *)e->EntryName;
+
 		num = -1;
-		if (UseUnicode) {
-			sprintf(buffer,"%s",DecodeUnicodeString(e->EntryName));
-		} else {
-			sprintf(buffer,"%s",e->EntryName);
-		}
-		if (strlen(buffer) == 9) {
-			if (strncasecmp("Feature", buffer, 7) == 0) num = atoi(buffer+7);
+		if (strlen(entry_name) == 9) {
+			if (strncasecmp("Feature", entry_name, 7) == 0) num = atoi(entry_name+7);
 		}
 		e = e->Prev;
 		if (num != -1) {
