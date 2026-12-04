@@ -323,7 +323,6 @@ GSM_Phone_Functions N3650Phone = {
 	DCT4_GetHardware,
 	NOTSUPPORTED,			/*	GetPPM			*/
 	NOTSUPPORTED,			/*	GetSIMIMSI		*/
-	NOTSUPPORTED,			/*	GetSIMICCID		*/
 	NOTSUPPORTED,			/*	GetDateTime		*/
 	NOTSUPPORTED,			/*	SetDateTime		*/
 	NOTSUPPORTED,			/*	GetAlarm		*/
@@ -448,7 +447,8 @@ GSM_Phone_Functions N3650Phone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTSUPPORTED 			/*	GetSIMICCID		*/
 };
 
 #endif

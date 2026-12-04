@@ -4527,7 +4527,6 @@ GSM_Phone_Functions N6510Phone = {
 	DCT4_GetHardware,
 	N6510_GetPPM,
 	NOTSUPPORTED,			/*	GetSIMIMSI		*/
-	NOTSUPPORTED,			/*	GetSIMICCID		*/
 	N6510_GetDateTime,
 	N6510_SetDateTime,
 	N6510_GetAlarm,
@@ -4652,7 +4651,8 @@ GSM_Phone_Functions N6510Phone = {
 	DCT4_Screenshot,
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTSUPPORTED 			/*	GetSIMICCID		*/
 };
 
 #endif

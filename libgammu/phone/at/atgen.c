@@ -5252,6 +5252,8 @@ GSM_Error ATGEN_IncomingNetworkLevel(GSM_Protocol_Message *msg, GSM_StateMachine
  * (3GPP TS 31.102, ITU-T E.118).
  */
 #define ATGEN_MAX_ICCID_DIGITS 20
+/* Size of EF_ICCID in bytes (TS 102 221 13.2) */
+#define ATGEN_EF_ICCID_LENGTH 10
 
 /**
  * Normalizes ICCID in place: removes the response prefix some phones
@@ -5380,8 +5382,9 @@ static GSM_Error ATGEN_ReplyGetSIMICCIDFromEF(GSM_Protocol_Message *msg, GSM_Sta
 		return error;
 	}
 
+	/* We asked for the whole 10 byte file, anything else is not EF_ICCID */
 	len = strlen(data);
-	if (len == 0 || len % 2 != 0) {
+	if (len != 2 * ATGEN_EF_ICCID_LENGTH) {
 		smprintf(s, "Invalid EF_ICCID length: %ld\n", (long)len);
 		return ERR_UNKNOWNRESPONSE;
 	}
@@ -6366,7 +6369,6 @@ GSM_Phone_Functions ATGENPhone = {
 	NOTSUPPORTED,			/*	GetHardware		*/
 	NOTSUPPORTED,			/*	GetPPM			*/
 	ATGEN_GetSIMIMSI,
-	ATGEN_GetSIMICCID,
 	ATGEN_GetDateTime,
 	ATGEN_SetDateTime,
 	ATGEN_GetAlarm,
@@ -6491,7 +6493,8 @@ GSM_Phone_Functions ATGENPhone = {
 	SONYERICSSON_GetScreenshot,
 	ATGEN_SetPower,
 	ATGEN_PostConnect,
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	ATGEN_GetSIMICCID
 };
 
 #endif

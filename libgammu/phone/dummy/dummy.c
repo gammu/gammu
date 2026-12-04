@@ -1983,7 +1983,6 @@ GSM_Phone_Functions DUMMYPhone = {
         DUMMY_GetHardware,
         DUMMY_GetPPM,
 	DUMMY_GetSIMIMSI,
-	DUMMY_GetSIMICCID,
 	DUMMY_GetDateTime,
 	DUMMY_SetDateTime,
 	DUMMY_GetAlarm,
@@ -2108,7 +2107,8 @@ GSM_Phone_Functions DUMMYPhone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	DUMMY_PreAPICall
+	DUMMY_PreAPICall,
+	DUMMY_GetSIMICCID
 };
 
 /*@}*/

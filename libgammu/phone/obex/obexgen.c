@@ -3804,7 +3804,6 @@ GSM_Phone_Functions OBEXGENPhone = {
 	NOTIMPLEMENTED,			/*	GetHardware		*/
 	NOTIMPLEMENTED,			/*	GetPPM			*/
 	NOTIMPLEMENTED,			/*	GetSIMIMSI		*/
-	NOTIMPLEMENTED,			/*	GetSIMICCID		*/
 	NOTIMPLEMENTED,			/*	GetDateTime		*/
 	NOTIMPLEMENTED,			/*	SetDateTime		*/
 	NOTIMPLEMENTED,			/*	GetAlarm		*/
@@ -3929,7 +3928,8 @@ GSM_Phone_Functions OBEXGENPhone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+	NOTIMPLEMENTED 			/*	GetSIMICCID		*/
 };
 
 #endif

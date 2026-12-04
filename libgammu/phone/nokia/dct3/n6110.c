@@ -2813,7 +2813,6 @@ GSM_Phone_Functions N6110Phone = {
         DCT3_GetHardware,
         DCT3_GetPPM,
         NOTSUPPORTED,                   /*      GetSIMIMSI              */
-        NOTSUPPORTED,                   /*      GetSIMICCID             */
         N6110_GetDateTime,
         N6110_SetDateTime,
         N6110_GetAlarm,
@@ -2938,7 +2937,8 @@ GSM_Phone_Functions N6110Phone = {
 	NOTSUPPORTED,			/* 	GetScreenshot		*/
 	NOTSUPPORTED,			/* 	SetPower		*/
 	NOTSUPPORTED,			/* 	PostConnect	*/
-	NONEFUNCTION			/*	PreAPICall		*/
+	NONEFUNCTION,		/*	PreAPICall		*/
+        NOTSUPPORTED                    /*      GetSIMICCID             */
 };
 
 #endif

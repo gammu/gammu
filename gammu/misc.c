@@ -320,7 +320,6 @@ void Identify(int argc, char *argv[])
 		case ERR_SECURITYERROR:
 		case ERR_NOTSUPPORTED:
 		case ERR_NOTIMPLEMENTED:
-		case ERR_UNKNOWNRESPONSE:
 		case ERR_NOSIM:
 			break;
 		case ERR_NONE:
