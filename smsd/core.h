@@ -17,7 +17,7 @@
 #include "services/sql-core.h"
 #endif
 
-#define SMSD_SHM_VERSION (2)
+#define SMSD_SHM_VERSION (3)
 #define SMSD_DB_VERSION (18)
 #define SMSD_PROCESSED_SMS_CACHE_SIZE 100
 #define SMSD_PROCESSED_SMS_POLL_CYCLES 2
@@ -225,6 +225,28 @@ struct _GSM_SMSDConfig {
 	GSM_SMSDStatus *Status;
 	GSM_SMSDService		*Service;
 };
+
+/**
+ * Content of the SMSD shared memory segment.
+ *
+ * The public part comes first, so that a pointer to this structure is
+ * also a valid GSM_SMSDStatus pointer. Data which is not part of the
+ * public GSM_SMSDStatus goes after it, so that the size of
+ * GSM_SMSDStatus does not change. Bump SMSD_SHM_VERSION whenever this
+ * layout changes.
+ */
+typedef struct {
+	GSM_SMSDStatus Public;
+	/**
+	 * SIM ICCID, empty if the phone can not report it.
+	 */
+	char ICCID[GSM_MAX_INFO_LENGTH + 1];
+} GSM_SMSDSharedStatus;
+
+/**
+ * ICCID stored in the shared memory pointed to by Config->Status.
+ */
+#define SMSD_STATUS_ICCID(Config) (((GSM_SMSDSharedStatus *)(Config)->Status)->ICCID)
 
 extern GSM_Error SMSD_NoneFunction		(void);
 extern GSM_Error SMSD_EmptyFunction		(void);
