@@ -253,7 +253,7 @@ General parameters of SMS daemon
     notification (``+CMTI``): their parts are left in the phone memory and are
     linked by the regular receive poll.
 
-    .. versionchanged:: 1.46.0
+    .. versionchanged:: 1.45.3
         Parts announced by ``+CMTI`` used to be processed one by one, each as a
         separate message.
 

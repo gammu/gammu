@@ -28,7 +28,7 @@ level margin: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .\" new: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .in \\n[rst2man-indent\\n[rst2man-indent-level]]u
 ..
-.TH "GAMMU-SMSD-MONITOR" "1" "Nov 09, 2026" "1.45.2" "Gammu"
+.TH "GAMMU-SMSD-MONITOR" "1" "Dec 08, 2026" "1.45.3" "Gammu"
 .SH NAME
 gammu-smsd-monitor \- Monitor state of SMS daemon for Gammu
 .SH SYNOPSIS
@@ -79,15 +79,18 @@ Delay between polling SMSD state, default is 20 seconds.
 .INDENT 0.0
 .TP
 .B \-C, \-\-csv
-Print output in comma separated values format:
+Print status as semicolon\-separated values:
 .INDENT 7.0
 .INDENT 3.5
 .sp
 .EX
-client;phone ID;IMEI;IMSI;sent;received;failed;battery;signal
+client;phone ID;IMEI;IMSI;sent;received;failed;battery;signal;ICCID
 .EE
 .UNINDENT
 .UNINDENT
+.sp
+Changed in version 1.45.3: The SIM ICCID column was added at the end.
+
 .sp
 CSV status records are always written to standard output and are not given
 logging prefixes, including when \fB\-\-use\-log\fP is specified.

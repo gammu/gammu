@@ -28,7 +28,7 @@ level margin: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .\" new: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .in \\n[rst2man-indent\\n[rst2man-indent-level]]u
 ..
-.TH "GAMMU-SMSD-RUN" "7" "Nov 09, 2026" "1.45.2" "Gammu"
+.TH "GAMMU-SMSD-RUN" "7" "Dec 08, 2026" "1.45.3" "Gammu"
 .SH NAME
 gammu-smsd-run \- documentation for RunOnReceive directive
 .SH DESCRIPTION
@@ -91,6 +91,37 @@ Added in version 1.38.2.
 Value of \fBPhoneID\fP \%<#\:option-PhoneID>\&. Useful when running multiple instances
 (see Multiple modems \%<#\:smsd-multi>). This variable is available to all \fBRunOn\fP
 directives, including calls which do not provide message details.
+.UNINDENT
+.INDENT 0.0
+.TP
+.B PHONE_IMEI
+Added in version 1.45.3.
+
+.sp
+IMEI of the phone (modem). Available to all \fBRunOn\fP directives.
+.sp
+SMSD collects these identifiers during startup after connecting to the
+phone. Each variable is empty until SMSD obtains its value. SMSD attempts
+to read the IMSI only after reading the IMEI successfully, and attempts
+to read the ICCID only after both reads succeed. SMSD keeps the values
+across reconnects.
+.UNINDENT
+.INDENT 0.0
+.TP
+.B SIM_IMSI
+Added in version 1.45.3.
+
+.sp
+IMSI of the SIM card. Available to all \fBRunOn\fP directives.
+.UNINDENT
+.INDENT 0.0
+.TP
+.B SIM_ICCID
+Added in version 1.45.3.
+
+.sp
+ICCID (the serial number printed on the SIM card). Available to all
+\fBRunOn\fP directives.
 .UNINDENT
 .SS Per message variables
 .sp

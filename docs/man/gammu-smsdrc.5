@@ -28,7 +28,7 @@ level margin: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .\" new: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .in \\n[rst2man-indent\\n[rst2man-indent-level]]u
 ..
-.TH "GAMMU-SMSDRC" "5" "Nov 09, 2026" "1.45.2" "Gammu"
+.TH "GAMMU-SMSDRC" "5" "Dec 08, 2026" "1.45.3" "Gammu"
 .SH NAME
 gammu-smsdrc \- gammu-smsd(1) configuration file
 .SH DESCRIPTION
@@ -329,6 +329,14 @@ Default is 1.
 The number of seconds how long will SMSD wait for all parts of multipart
 message. If all parts won\(aqt arrive in time, parts will be processed as separate
 messages.
+.sp
+This also applies to messages announced by the phone with a new message
+notification (\fB+CMTI\fP): their parts are left in the phone memory and are
+linked by the regular receive poll.
+.sp
+Changed in version 1.45.3: Parts announced by \fB+CMTI\fP used to be processed
+one by one, each as a separate message.
+
 .sp
 Default is 600 (10 minutes).
 .UNINDENT
