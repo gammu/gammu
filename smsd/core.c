@@ -2008,16 +2008,14 @@ gboolean SMSD_DecodeUserUDHConcat(GSM_UDHHeader *udh)
  */
 static gboolean SMSD_IsMultipartPart(const GSM_SMSMessage *sms)
 {
-	GSM_UDHHeader udh;
+	GSM_UDHHeader udh = sms->UDH;
 
-	if (sms->UDH.Type == UDH_NoUDH) {
+	if (udh.Type == UDH_NoUDH ||
+	    (udh.Type == UDH_UserUDH && !SMSD_DecodeUserUDHConcat(&udh))) {
 		return FALSE;
 	}
-	if (sms->UDH.AllParts > 1) {
-		return TRUE;
-	}
-	udh = sms->UDH;
-	return SMSD_DecodeUserUDHConcat(&udh) && udh.AllParts > 1;
+	return udh.AllParts > 1 && udh.PartNumber >= 1 &&
+	       udh.PartNumber <= udh.AllParts;
 }
 
 /**
