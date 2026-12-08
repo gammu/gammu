@@ -92,6 +92,7 @@ int main(void)
 	const unsigned char part2of2[] = {0x05, 0x00, 0x03, 0xCC, 0x02, 0x02};
 	const unsigned char part3of2[] = {0x05, 0x00, 0x03, 0xCC, 0x02, 0x03};
 	const unsigned char part1of0[] = {0x05, 0x00, 0x03, 0xCD, 0x00, 0x01};
+	const unsigned char part2of0[] = {0x05, 0x00, 0x03, 0xCD, 0x00, 0x02};
 	/* 16-bit reference 0x1234 */
 	const unsigned char part0of3_16[] = {0x06, 0x08, 0x04, 0x12, 0x34, 0x03, 0x00};
 	/* Concatenation plus another element, decoded as a user UDH */
@@ -120,11 +121,14 @@ int main(void)
 		count = link_messages(ems, numbers);
 		check_output(count, numbers, 2, 3, 2);
 
+		/* A total of 0 is invalid too: the parts are not linked
+		 * (before, the first-part search joined them) */
 		printf("zero-parts ems=%d\n", ems);
 		reset();
 		ADD_PART(part1of0);
+		ADD_PART(part2of0);
 		count = link_messages(ems, numbers);
-		check_output(count, numbers, 1, 1, 1);
+		check_output(count, numbers, 2, 2, 1);
 
 		printf("part-0-16bit ems=%d\n", ems);
 		reset();
