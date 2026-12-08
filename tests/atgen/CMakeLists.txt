@@ -63,6 +63,7 @@ endif (HAVE_MYSQL_MYSQL_H OR LIBDBI_FOUND OR HAVE_POSTGRESQL_LIBPQ_FE_H OR ODBC_
 smsd_test(smsd-incoming-cds)
 smsd_test(smsd-incoming-cmt)
 smsd_test(smsd-incoming-cmti)
+smsd_test(smsd-incoming-cmti-multipart)
 smsd_test(smsd-processed-cache)
 smsd_test(smsd-cancel-call)
 smsd_test(smsd-incoming-ussd)

@@ -1941,6 +1941,41 @@ static GSM_Error SMSD_DeleteSMSParts(GSM_SMSDConfig *Config, GSM_MultiSMSMessage
 }
 
 /**
+ * Checks whether a message is one part of a concatenated message.
+ *
+ * A header which combines the concatenation element with other elements
+ * is decoded as UDH_UserUDH, and its part fields are only filled in by
+ * GSM_LinkSMS, so look for the concatenation element directly then.
+ */
+static gboolean SMSD_IsMultipartPart(const GSM_SMSMessage *sms)
+{
+	const GSM_UDHHeader *udh = &sms->UDH;
+	int w;
+
+	if (udh->Type == UDH_NoUDH) {
+		return FALSE;
+	}
+	if (udh->AllParts > 1) {
+		return TRUE;
+	}
+	if (udh->Type != UDH_UserUDH || udh->Length < 1 || udh->Text[0] + 1 != udh->Length) {
+		return FALSE;
+	}
+	/* Walk the information elements: identifier, length, data */
+	for (w = 1; w + 2 <= udh->Length && w + 2 + udh->Text[w + 1] <= udh->Length; w += udh->Text[w + 1] + 2) {
+		/* 8-bit reference: ID, parts, part number */
+		if (udh->Text[w] == 0x00 && udh->Text[w + 1] == 3) {
+			return udh->Text[w + 3] > 1;
+		}
+		/* 16-bit reference: ID (2 bytes), parts, part number */
+		if (udh->Text[w] == 0x08 && udh->Text[w + 1] == 4) {
+			return udh->Text[w + 4] > 1;
+		}
+	}
+	return FALSE;
+}
+
+/**
  * Checks whether to process current (possibly) multipart message.
  */
 gboolean SMSD_CheckMultipart(GSM_SMSDConfig *Config, GSM_MultiSMSMessage *MultiSMS)
@@ -2763,6 +2798,15 @@ static GSM_Error SMSD_ProcessSMSInfoCacheInternal(GSM_SMSDConfig *Config, gboole
 
 		if (SMSD_AllSMSProcessed(Config, &msms)) {
 			SMSD_Log(DEBUG_INFO, Config, "SMS was already processed from a callback, deleting stored copy.");
+		} else if (SMSD_IsMultipartPart(&msms.SMS[0])) {
+			/* A notification covers a single part. Processing it here
+			 * would split a concatenated message into separate messages,
+			 * so leave it stored. The regular poll in SMSD_ReadDeleteSMS
+			 * reads all parts, links them and applies MultipartTimeout. */
+			SMSD_Log(DEBUG_INFO, Config, "Leaving multipart SMS part in %s:%d to be linked with the other parts.",
+				GSM_MemoryTypeToString(sms->Memory), sms->Location);
+			sms->Memory = MEM_INVALID;
+			continue;
 		} else {
 			error = SMSD_ProcessSMS(Config, &msms);
 			if(error != ERR_NONE) {
