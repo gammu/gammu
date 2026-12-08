@@ -928,6 +928,14 @@ add_coverage(sms-pdu-security)
 target_link_libraries(sms-pdu-security libGammu ${LIBINTL_LIBRARIES})
 add_test(sms-pdu-security "${GAMMU_TEST_PATH}/sms-pdu-security${CMAKE_EXECUTABLE_SUFFIX}")
 
+# Linking of concatenated parts with an impossible sequence
+add_executable(sms-link-invalid-part sms-link-invalid-part.c)
+add_coverage(sms-link-invalid-part)
+target_link_libraries(sms-link-invalid-part libGammu ${LIBINTL_LIBRARIES})
+add_test(sms-link-invalid-part "${GAMMU_TEST_PATH}/sms-link-invalid-part${CMAKE_EXECUTABLE_SUFFIX}")
+# A regression loops forever, so fail it instead of hanging the run
+set_tests_properties(sms-link-invalid-part PROPERTIES TIMEOUT 30)
+
 # SMS encoding from commandline
 add_executable(sms-cmdline sms-cmdline.c)
 add_coverage(sms-cmdline)

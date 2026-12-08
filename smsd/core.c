@@ -2033,6 +2033,18 @@ gboolean SMSD_CheckMultipart(GSM_SMSDConfig *Config, GSM_MultiSMSMessage *MultiS
 		return TRUE;
 	}
 
+	/* GSM_LinkSMS keeps a part with an impossible sequence (part 0, or
+	 * past the declared total) alone. No other part can complete it, so
+	 * waiting for MultipartTimeout would only hold up other messages.
+	 */
+	if (MultiSMS->SMS[0].UDH.PartNumber != -1 &&
+	    (MultiSMS->SMS[0].UDH.PartNumber < 1 ||
+	     MultiSMS->SMS[0].UDH.PartNumber > MultiSMS->SMS[0].UDH.AllParts)) {
+		SMSD_Log(DEBUG_INFO, Config, "Multipart message part %d of %d can't be linked, processing it alone",
+			MultiSMS->SMS[0].UDH.PartNumber, MultiSMS->SMS[0].UDH.AllParts);
+		return TRUE;
+	}
+
 	/* Grab current id */
 	if (MultiSMS->SMS[0].UDH.ID16bit != -1) {
 		 current_id = MultiSMS->SMS[0].UDH.ID16bit;
