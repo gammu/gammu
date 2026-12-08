@@ -19,6 +19,27 @@ the issue.
 ChangeLog
 =========
 
+20261208 - 1.45.3
+
+[+] * Show the SIM ICCID on supported AT modems in gammu identify and
+      gammu-smsd-monitor. The monitor appends ICCID to its CSV output.
+[+] * Export phone and SIM identifiers to SMSD RunOn hooks.
+[-] * Assemble multipart SMS announced by AT +CMTI notifications before
+      storing the message or running the receive hook.
+[-] * Parse prefixed AT+CIMI replies without modifying the cached IMEI
+      (GitHub issue #1322).
+[-] * Limit phonebook entry counts (GHSA-r5xh-qrxf-4759) and profile feature
+      counts (GHSA-wjfq-5m94-9985) when reading backups.
+[-] * Validate ringtone data in text backups (GHSA-cfgc-gpqq-v2m6) and
+      restore SMAF ringtones.
+[-] * Validate LMB caller-group record lengths (GHSA-35m6-9g9c-3g25).
+[-] * Validate MMS multipart headers and payload lengths (GHSA-2fr7-55m2-376m).
+[-] * Validate OBEX XML filenames and Nokia trace list fields.
+[-] * Use thread-safe local time conversion in SMSD and bound SQL query
+      limit formatting.
+[-] * Prevent repeated dummy-phone incoming-call callbacks for one trigger.
+[-] * Fix MariaDB Connector/C download URLs in Windows builds.
+
 20261109 - 1.45.2
 
 [-] * Create backups, logs, SMSD inbox messages, and other files containing

@@ -47,13 +47,13 @@ accepted on some platforms):
 
 .. option:: -C, --csv
 
-    Print output in comma separated values format:
+    Print status as semicolon-separated values:
 
     .. code-block:: text
 
         client;phone ID;IMEI;IMSI;sent;received;failed;battery;signal;ICCID
 
-    .. versionchanged:: 1.46.0
+    .. versionchanged:: 1.45.3
         The SIM ICCID column was added at the end.
 
     CSV status records are always written to standard output and are not given
