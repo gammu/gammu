@@ -2623,17 +2623,18 @@ GSM_Error SMSD_InitSharedMemory(GSM_SMSDConfig *Config, gboolean writable)
 		SMSD_Log(DEBUG_INFO, Config, "Mapped Windows RO shared memory at %p", Config->Status);
 	}
 #else
-	if (writable) {
+	GSM_SMSDSharedStatus *shared;
+
+	if (!writable) {
 		return ERR_NOTSUPPORTED;
 	}
-	Config->Status = malloc(sizeof(GSM_SMSDSharedStatus));
-	if (Config->Status == NULL) {
-		SMSD_Terminate(Config, "Failed to map shared memory segment!", ERR_NONE, TRUE, -1);
-		return ERR_UNKNOWN;
+	shared = malloc(sizeof(*shared));
+	if (shared == NULL) {
+		SMSD_Terminate(Config, "Failed to allocate SMSD status!", ERR_MOREMEMORY, TRUE, -1);
+		return ERR_MOREMEMORY;
 	}
-	if (writable) {
-		SMSD_Log(DEBUG_INFO, Config, "No shared memory, using standard malloc %p", Config->Status);
-	}
+	Config->Status = &shared->Public;
+	SMSD_Log(DEBUG_INFO, Config, "Allocated local SMSD status at %p", (void *)shared);
 #endif
 	/* Initial shared memory content */
 	if (writable) {
@@ -2672,7 +2673,7 @@ GSM_Error SMSD_FreeSharedMemory(GSM_SMSDConfig *Config, gboolean writable)
 	CloseHandle(Config->map_handle);
 #else
 	if (writable) {
-		free(Config->Status);
+		free((GSM_SMSDSharedStatus *)Config->Status);
 	}
 #endif
 	Config->Status = NULL;

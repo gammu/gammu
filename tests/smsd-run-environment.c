@@ -51,6 +51,35 @@ static void set_test_environment(const char *name, const char *value)
 	}
 }
 
+#if !defined(HAVE_SHM) && !defined(WIN32)
+static void check_local_status(GSM_SMSDConfig *config)
+{
+	const char expected_iccid[] = "8900101234567890123";
+	GSM_SMSDStatus status;
+	char iccid[GSM_MAX_INFO_LENGTH + 1];
+
+	test_result(SMSD_GetStatus(config, &status) == ERR_NOTSUPPORTED);
+	test_result(SMSD_GetSIMICCID(config, iccid) == ERR_NOTSUPPORTED);
+	test_result(config->Status == NULL);
+
+	test_result(SMSD_InitSharedMemory(config, TRUE) == ERR_NONE);
+	config->running = TRUE;
+	test_result(SMSD_GetStatus(config, &status) == ERR_NONE);
+	test_result(status.Version == SMSD_SHM_VERSION);
+	test_result(strcmp(status.PhoneID, config->PhoneID) == 0);
+	test_result(status.Received == 0 && status.Sent == 0 && status.Failed == 0);
+	test_result(SMSD_GetSIMICCID(config, iccid) == ERR_NONE);
+	test_result(iccid[0] == '\0');
+
+	strcpy(SMSD_STATUS_ICCID(config), expected_iccid);
+	test_result(SMSD_GetSIMICCID(config, iccid) == ERR_NONE);
+	test_result(strcmp(iccid, expected_iccid) == 0);
+	test_result(SMSD_FreeSharedMemory(config, TRUE) == ERR_NONE);
+	config->running = FALSE;
+	test_result(config->Status == NULL);
+}
+#endif
+
 int main(void)
 {
 	GSM_MultiSMSMessage sms;
@@ -66,6 +95,10 @@ int main(void)
 	config.PhoneID = "modem-a";
 	config.gsm = GSM_AllocStateMachine();
 	test_result(config.gsm != NULL);
+
+#if !defined(HAVE_SHM) && !defined(WIN32)
+	check_local_status(&config);
+#endif
 
 	sms.Number = 2;
 	GSM_SetDefaultSMSData(&sms.SMS[0]);

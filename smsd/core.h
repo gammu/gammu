@@ -248,6 +248,9 @@ typedef struct {
  */
 #define SMSD_STATUS_ICCID(Config) (((GSM_SMSDSharedStatus *)(Config)->Status)->ICCID)
 
+GSM_Error SMSD_InitSharedMemory(GSM_SMSDConfig *Config, gboolean writable);
+GSM_Error SMSD_FreeSharedMemory(GSM_SMSDConfig *Config, gboolean writable);
+
 extern GSM_Error SMSD_NoneFunction		(void);
 extern GSM_Error SMSD_EmptyFunction		(void);
 extern GSM_Error SMSD_NotImplementedFunction	(void);
