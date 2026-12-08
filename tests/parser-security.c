@@ -86,12 +86,13 @@ static void check_siemens_bmp(const unsigned char *data, size_t length,
 static void check_mms_parts(void)
 {
 	unsigned char message[] = {
-		0x84, 0xA3, 2,               /* Multipart/mixed, two parts. */
+		0x84, 0xA3, 3,               /* Multipart/mixed, three parts. */
 		10, 2,                       /* First part header and payload sizes. */
 		4, 0x83, 0x85, 'a', 0,       /* Text/plain with a name parameter. */
 		0xC0, 0x22, 'i', 'd', 0,     /* Content ID. */
 		'h', 'i',
 		1, 0, 0x87,                  /* Empty vCard part. */
+		1, 0, 0xFE,                  /* Unmapped numeric MIME type. */
 	};
 	GSM_File file = {0};
 	GSM_EncodedMultiPartMMSInfo info = {0};
@@ -99,7 +100,8 @@ static void check_mms_parts(void)
 	file.Buffer = message;
 	file.Used = sizeof(message);
 	test_result(GSM_DecodeMMSFileToMultiPart(GSM_GetGlobalDebug(), &file, &info) == ERR_NONE);
-	test_result(info.EntriesNum == 2);
+	test_result(info.EntriesNum == 3);
+	test_result(strcmp(DecodeUnicodeString(info.ContentType), "application/vnd.wap.multipart.mixed") == 0);
 	test_result(strcmp(DecodeUnicodeString(info.Entries[0].ContentType), "text/plain") == 0);
 	test_result(strcmp(DecodeUnicodeString(info.Entries[0].File.Name), "a") == 0);
 	test_result(strcmp(DecodeUnicodeString(info.Entries[0].SMIL), "id") == 0);
@@ -108,6 +110,21 @@ static void check_mms_parts(void)
 	test_result(strcmp(DecodeUnicodeString(info.Entries[1].ContentType), "text/x-vCard") == 0);
 	test_result(info.Entries[1].File.Used == 0);
 	test_result(info.Entries[1].File.Buffer != NULL && info.Entries[1].File.Buffer[0] == 0);
+	test_result(strcmp(DecodeUnicodeString(info.Entries[2].ContentType), "application/x-126") == 0);
+	GSM_ClearMMSMultiPart(&info);
+}
+
+static void check_mms_unknown_content_type(void)
+{
+	unsigned char message[] = {0x84, 4, 0xFE, 0x89, 'x', 0};
+	GSM_File file = {0};
+	GSM_EncodedMultiPartMMSInfo info = {0};
+
+	file.Buffer = message;
+	file.Used = sizeof(message);
+	test_result(GSM_DecodeMMSFileToMultiPart(GSM_GetGlobalDebug(), &file, &info) == ERR_NONE);
+	test_result(strcmp(DecodeUnicodeString(info.ContentType), "application/x-126; type=x") == 0);
+	test_result(info.EntriesNum == 0);
 	GSM_ClearMMSMultiPart(&info);
 }
 
@@ -168,5 +185,6 @@ int main(void)
 	check_siemens_bmp(long_frame, sizeof(long_frame), ERR_UNKNOWNRESPONSE, 0);
 #endif
 	check_mms_parts();
+	check_mms_unknown_content_type();
 	return 0;
 }

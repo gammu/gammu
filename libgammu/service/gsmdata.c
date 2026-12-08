@@ -434,36 +434,44 @@ GSM_Error GSM_ClearMMSMultiPart(GSM_EncodedMultiPartMMSInfo *info)
 	return ERR_NONE;
 }
 
-void GSM_AddWAPMIMEType(int type, char *buffer)
+static GSM_Error MMSWriteMIMEType(int type, char *buffer, size_t buffer_size)
 {
-	char tmpbuf[100];
+	const char *mime;
+	int length;
+
 	switch (type) {
 		case  3:
-			strcat(buffer, "text/plain");
+			mime = "text/plain";
 			break;
 		case  6:
-			strcat(buffer, "text/x-vCalendar");
+			mime = "text/x-vCalendar";
 			break;
 		case  7:
-			strcat(buffer, "text/x-vCard");
+			mime = "text/x-vCard";
 			break;
 		case 29:
-			strcat(buffer, "image/gif");
+			mime = "image/gif";
 			break;
 		case 30:
-			strcat(buffer, "image/jpeg");
+			mime = "image/jpeg";
 			break;
 		case 35:
-			strcat(buffer, "application/vnd.wap.multipart.mixed");
+			mime = "application/vnd.wap.multipart.mixed";
 			break;
 		case 51:
-			strcat(buffer, "application/vnd.wap.multipart.related");
+			mime = "application/vnd.wap.multipart.related";
 			break;
 		default:
-			sprintf(tmpbuf, "application/x-%d", type);
-			strcat(buffer, tmpbuf);
+			mime = NULL;
 			break;
 	}
+	if (mime == NULL) {
+		length = snprintf(buffer, buffer_size, "application/x-%d", type);
+	} else {
+		length = snprintf(buffer, buffer_size, "%s", mime);
+	}
+	if (length < 0 || (size_t)length >= buffer_size) return ERR_CORRUPTED;
+	return ERR_NONE;
 }
 
 /* Append a NUL-terminated header value without reading beyond its encoded end. */
@@ -601,7 +609,8 @@ static GSM_Error MMSReadPartHeader(GSM_Debug_Info *di, const GSM_File *file, siz
 		content_end = pos + length;
 	}
 	if (file->Buffer[pos] >= 0x80) {
-		GSM_AddWAPMIMEType(file->Buffer[pos++] & 0x7f, media);
+		error = MMSWriteMIMEType(file->Buffer[pos++] & 0x7f, media, sizeof(media));
+		if (error != ERR_NONE) return error;
 	} else if (MMSAppendHeaderText(file, &pos, content_end, media, sizeof(media)) != ERR_NONE) {
 		return ERR_CORRUPTED;
 	}
@@ -621,6 +630,7 @@ GSM_Error GSM_DecodeMMSFileToMultiPart(GSM_Debug_Info *di, GSM_File *file, GSM_E
 	time_t 		timet;
 	GSM_DateTime 	Date;
 	char		buff[200];
+	GSM_Error error;
 
 	/* header */
 	while(1) {
@@ -657,7 +667,8 @@ GSM_Error GSM_DecodeMMSFileToMultiPart(GSM_Debug_Info *di, GSM_File *file, GSM_E
 				if (len2 < 1 || (size_t)len2 > file->Used - pos) return ERR_CORRUPTED;
 				end = pos + len2;
 				type = file->Buffer[pos++] & 0x7f;
-				GSM_AddWAPMIMEType(type, buff);
+				error = MMSWriteMIMEType(type, buff, sizeof(buff));
+				if (error != ERR_NONE) return error;
 				if (MMSReadContentTypeParams(file, &pos, end, buff, sizeof(buff)) != ERR_NONE)
 					return ERR_CORRUPTED;
 			} else if (file->Buffer[pos] == 0x1F) {
@@ -668,7 +679,8 @@ GSM_Error GSM_DecodeMMSFileToMultiPart(GSM_Debug_Info *di, GSM_File *file, GSM_E
 				type +=2;
 				if ((size_t)len2 + 2 > file->Used - pos) return ERR_CORRUPTED;
 				end = pos + len2;
-				GSM_AddWAPMIMEType(type, buff);
+				error = MMSWriteMIMEType(type, buff, sizeof(buff));
+				if (error != ERR_NONE) return error;
 				if (MMSReadContentTypeParams(file, &pos, end, buff, sizeof(buff)) != ERR_NONE)
 					return ERR_CORRUPTED;
 				pos = end + 2;
@@ -677,7 +689,8 @@ GSM_Error GSM_DecodeMMSFileToMultiPart(GSM_Debug_Info *di, GSM_File *file, GSM_E
 				return ERR_FILENOTSUPPORTED;
 			} else if (file->Buffer[pos] >= 0x80 && file->Buffer[pos] < 0xFF) {
 				type = file->Buffer[pos++] & 0x7f;
-				GSM_AddWAPMIMEType(type, buff);
+				error = MMSWriteMIMEType(type, buff, sizeof(buff));
+				if (error != ERR_NONE) return error;
 			}
 			smfprintf(di, "%s\n",buff);
 			EncodeUnicode(info->ContentType,buff,strlen(buff));
@@ -888,7 +901,6 @@ multipart:
 	for (; parts > 0; parts--) {
 		GSM_EncodedMultiPartMMSEntry *entry = &info->Entries[info->EntriesNum];
 		unsigned char *buffer;
-		GSM_Error error;
 
 		if (!MMSReadUintvar(file, &pos, file->Used, &header_length) ||
 		    !MMSReadUintvar(file, &pos, file->Used, &data_length) ||
