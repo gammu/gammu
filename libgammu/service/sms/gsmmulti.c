@@ -2012,6 +2012,19 @@ GSM_Error GSM_LinkSMS(GSM_Debug_Info *di, GSM_MultiSMSMessage **InputMessages, G
 			if (!ems) copyit = TRUE;
 			if (ems && InputMessages[i]->SMS[0].UDH.PartNumber == -1) copyit = TRUE;
 		}
+		/* A part with an impossible sequence (part 0, or past the
+		 * declared total) can't be linked. None of the branches below
+		 * would take it, so it would never be marked as sorted and
+		 * this loop would not end. Keep it as a message of its own.
+		 */
+		if (InputMessages[i]->SMS[0].UDH.PartNumber != -1 &&
+		    (InputMessages[i]->SMS[0].UDH.PartNumber < 1 ||
+		     InputMessages[i]->SMS[0].UDH.PartNumber > InputMessages[i]->SMS[0].UDH.AllParts)) {
+			smfprintf(di, "Part %i of %i can't be linked, keeping it alone\n",
+				InputMessages[i]->SMS[0].UDH.PartNumber,
+				InputMessages[i]->SMS[0].UDH.AllParts);
+			copyit = TRUE;
+		}
 		if (copyit) {
 			OutputMessages[OutputMessagesNum] = (GSM_MultiSMSMessage *)malloc(sizeof(GSM_MultiSMSMessage));
 			if (OutputMessages[OutputMessagesNum] == NULL) {

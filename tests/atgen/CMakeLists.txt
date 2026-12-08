@@ -64,7 +64,11 @@ smsd_test(smsd-incoming-cds)
 smsd_test(smsd-incoming-cmt)
 smsd_test(smsd-incoming-cmti)
 smsd_test(smsd-incoming-cmti-multipart)
+smsd_test(smsd-poll-invalid-part)
 smsd_test(smsd-processed-cache)
 smsd_test(smsd-cancel-call)
 smsd_test(smsd-incoming-ussd)
 smsd_test(smsd-1-folder-getnextsms)
+
+# A regression loops forever in GSM_LinkSMS, so fail it instead of hanging the run
+set_tests_properties(smsd-poll-invalid-part PROPERTIES TIMEOUT 30)
