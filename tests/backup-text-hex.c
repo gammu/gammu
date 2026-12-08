@@ -55,7 +55,7 @@ static void check_text(const char *input, const char *output, size_t length)
 
 static void check_ringtone(char *path, GSM_RingtoneFormat format, GSM_BackupFormat encoding)
 {
-	GSM_Backup *backup = malloc(sizeof(*backup));
+	GSM_Backup *backup = calloc(1, sizeof(*backup));
 	GSM_Ringtone ringtone = {0};
 	GSM_Ringtone *loaded;
 	size_t i;
