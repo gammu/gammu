@@ -249,6 +249,14 @@ General parameters of SMS daemon
     message. If all parts won't arrive in time, parts will be processed as separate
     messages.
 
+    This also applies to messages announced by the phone with a new message
+    notification (``+CMTI``): their parts are left in the phone memory and are
+    linked by the regular receive poll.
+
+    .. versionchanged:: 1.46.0
+        Parts announced by ``+CMTI`` used to be processed one by one, each as a
+        separate message.
+
     Default is 600 (10 minutes).
 
 .. config:option:: CheckSecurity
