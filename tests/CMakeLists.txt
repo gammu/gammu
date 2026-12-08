@@ -1430,6 +1430,11 @@ add_coverage(smsd-run-environment)
 target_link_libraries(smsd-run-environment libGammu ${LIBINTL_LIBRARIES} gsmsd)
 add_test(smsd-run-environment "${GAMMU_TEST_PATH}/smsd-run-environment${CMAKE_EXECUTABLE_SUFFIX}")
 
+add_executable(smsd-decode-udh-concat smsd-decode-udh-concat.c)
+add_coverage(smsd-decode-udh-concat)
+target_link_libraries(smsd-decode-udh-concat libGammu ${LIBINTL_LIBRARIES} gsmsd)
+add_test(smsd-decode-udh-concat "${GAMMU_TEST_PATH}/smsd-decode-udh-concat${CMAKE_EXECUTABLE_SUFFIX}")
+
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/smsd-files-inbox")
 add_executable(smsd-files-backend smsd-files-backend.c)
 add_coverage(smsd-files-backend)
