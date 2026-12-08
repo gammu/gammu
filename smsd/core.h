@@ -268,6 +268,7 @@ GSM_Error SMSD_CheckDBVersion(GSM_SMSDConfig *Config, int version);
  * Checks whether every PDU in a message was processed from a callback.
  */
 gboolean SMSD_AllSMSProcessed(GSM_SMSDConfig *Config, const GSM_MultiSMSMessage *sms);
+gboolean SMSD_DecodeUserUDHConcat(GSM_UDHHeader *udh);
 
 /**
  * Terminates SMSD with logging error messages to log. This does not

@@ -1941,38 +1941,83 @@ static GSM_Error SMSD_DeleteSMSParts(GSM_SMSDConfig *Config, GSM_MultiSMSMessage
 }
 
 /**
- * Checks whether a message is one part of a concatenated message.
+ * Fills in the part fields of a user UDH from its concatenation element.
  *
  * A header which combines the concatenation element with other elements
  * is decoded as UDH_UserUDH, and its part fields are only filled in by
- * GSM_LinkSMS, so look for the concatenation element directly then.
+ * GSM_LinkSMS. Returns FALSE and leaves the header unchanged if it is not
+ * a well formed user UDH with exactly one concatenation element.
+ */
+gboolean SMSD_DecodeUserUDHConcat(GSM_UDHHeader *udh)
+{
+	size_t offset, length, ie_length;
+	int id8 = -1, id16 = -1, part_number = -1, all_parts = -1;
+	gboolean found = FALSE;
+
+	if (udh->Type != UDH_UserUDH ||
+	    udh->Length <= 1 ||
+	    udh->Length > GSM_MAX_UDH_LENGTH ||
+	    udh->Text[0] + 1 != udh->Length) {
+		return FALSE;
+	}
+
+	length = udh->Length;
+	offset = 1;
+	while (offset < length) {
+		if (length - offset < 2) {
+			return FALSE;
+		}
+		ie_length = udh->Text[offset + 1];
+		if (ie_length > length - offset - 2) {
+			return FALSE;
+		}
+
+		if (udh->Text[offset] == 0x00) {
+			if (ie_length != 3 || found) {
+				return FALSE;
+			}
+			id8 = udh->Text[offset + 2];
+			all_parts = udh->Text[offset + 3];
+			part_number = udh->Text[offset + 4];
+			found = TRUE;
+		} else if (udh->Text[offset] == 0x08) {
+			if (ie_length != 4 || found) {
+				return FALSE;
+			}
+			id16 = udh->Text[offset + 2] * 256 +
+				udh->Text[offset + 3];
+			all_parts = udh->Text[offset + 4];
+			part_number = udh->Text[offset + 5];
+			found = TRUE;
+		}
+		offset += ie_length + 2;
+	}
+
+	if (!found) {
+		return FALSE;
+	}
+	udh->ID8bit = id8;
+	udh->ID16bit = id16;
+	udh->PartNumber = part_number;
+	udh->AllParts = all_parts;
+	return TRUE;
+}
+
+/**
+ * Checks whether a message is one part of a concatenated message.
  */
 static gboolean SMSD_IsMultipartPart(const GSM_SMSMessage *sms)
 {
-	const GSM_UDHHeader *udh = &sms->UDH;
-	int w;
+	GSM_UDHHeader udh;
 
-	if (udh->Type == UDH_NoUDH) {
+	if (sms->UDH.Type == UDH_NoUDH) {
 		return FALSE;
 	}
-	if (udh->AllParts > 1) {
+	if (sms->UDH.AllParts > 1) {
 		return TRUE;
 	}
-	if (udh->Type != UDH_UserUDH || udh->Length < 1 || udh->Text[0] + 1 != udh->Length) {
-		return FALSE;
-	}
-	/* Walk the information elements: identifier, length, data */
-	for (w = 1; w + 2 <= udh->Length && w + 2 + udh->Text[w + 1] <= udh->Length; w += udh->Text[w + 1] + 2) {
-		/* 8-bit reference: ID, parts, part number */
-		if (udh->Text[w] == 0x00 && udh->Text[w + 1] == 3) {
-			return udh->Text[w + 3] > 1;
-		}
-		/* 16-bit reference: ID (2 bytes), parts, part number */
-		if (udh->Text[w] == 0x08 && udh->Text[w + 1] == 4) {
-			return udh->Text[w + 4] > 1;
-		}
-	}
-	return FALSE;
+	udh = sms->UDH;
+	return SMSD_DecodeUserUDHConcat(&udh) && udh.AllParts > 1;
 }
 
 /**
