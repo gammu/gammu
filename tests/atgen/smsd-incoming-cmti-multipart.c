@@ -22,6 +22,10 @@ void SMSD_IncomingSMSCallback(GSM_StateMachine *s, GSM_SMSMessage *sms, void *us
 /* Part 1/2 with a composite header: concatenation (reference 0xCD) plus
  * another element, which is decoded as a user UDH */
 #define COMPOSITE "07918497483252F0440B918496445078F70008712132014474400D080003CD020170010000480069"
+/* The same composite header, but for a message of only one part */
+#define COMPOSITE_SINGLE "07918497483252F0440B918496445078F70008712132014474400D080003CE010170010000480069"
+/* A user header without a concatenation element */
+#define USER_UDH "07918497483252F0440B918496445078F7000871213201447440080370010000480069"
 /* Single-part message from the other SMSD +CMTI test */
 #define SINGLE "07918497483252F0040B918496445078F700007121320144744004D4F29C0E"
 
@@ -97,6 +101,33 @@ int main(void)
 		/* AT+CMGR=4 */
 		"+CMGR: 1,,32\r",
 		COMPOSITE "\r",
+		"OK\r\n",
+	};
+	const char *notified_composite_single[] = {
+		/* AT+CMGR=5 */
+		"+CMGR: 1,,32\r",
+		COMPOSITE_SINGLE "\r",
+		"OK\r\n",
+		/* Delete: pre-read AT+CMGR=5, AT+CPMS="SM","SM","SM", AT+CMGD=5 */
+		"+CMGR: 1,,32\r",
+		COMPOSITE_SINGLE "\r",
+		"OK\r\n",
+		"OK\r\n",
+		"OK\r\n",
+	};
+	const char *notified_user_udh[] = {
+		/* AT+CPMS="SM" (the delete left the memory set for writing) */
+		"+CPMS: 1,30,1,30,1,30\r",
+		"OK\r\n",
+		/* AT+CMGR=6 */
+		"+CMGR: 1,,27\r",
+		USER_UDH "\r",
+		"OK\r\n",
+		/* Delete: pre-read AT+CMGR=6, AT+CPMS="SM","SM","SM", AT+CMGD=6 */
+		"+CMGR: 1,,27\r",
+		USER_UDH "\r",
+		"OK\r\n",
+		"OK\r\n",
 		"OK\r\n",
 	};
 	const char *poll[] = {
@@ -201,6 +232,24 @@ int main(void)
 	test_result(strcmp((const char *)last_command(), "AT+CMGR=4\r") == 0);
 	test_result(saved_messages == 1);
 	test_result(Priv->SMSInfoCache.cache_used == 0);
+
+	/* A composite header that says "1 part" is processed right away */
+	SET_RESPONSES(notified_composite_single);
+	notify(s, "+CMTI: \"SM\",5\r\n");
+	error = SMSD_ProcessSMSInfoCache(config);
+	test_result(error == ERR_NONE);
+	test_result(strcmp((const char *)last_command(), "AT+CMGD=5\r") == 0);
+	test_result(saved_messages == 2);
+	test_result(saved_parts == 3);
+
+	/* So is a user header without a concatenation element */
+	SET_RESPONSES(notified_user_udh);
+	notify(s, "+CMTI: \"SM\",6\r\n");
+	error = SMSD_ProcessSMSInfoCache(config);
+	test_result(error == ERR_NONE);
+	test_result(strcmp((const char *)last_command(), "AT+CMGD=6\r") == 0);
+	test_result(saved_messages == 3);
+	test_result(saved_parts == 4);
 
 	SMSD_FreeConfig(config);
 	return 0;
