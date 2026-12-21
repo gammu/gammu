@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: Gammu-docs 1.43.0\n"
 "Report-Msgid-Bugs-To: gammu-users@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-02-09 11:33+0100\n"
-"PO-Revision-Date: 2018-01-03 16:22+0000\n"
-"Last-Translator: Sebastian Rasmussen <sebras@gmail.com>\n"
+"PO-Revision-Date: 2026-12-21 07:37+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/gammu/gammu-docs/"
 "sv/>\n"
 "Language: sv\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2.19-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. type: Title =
 #: README.rst:2
@@ -36,35 +37,24 @@ msgstr ""
 
 #. type: Plain text
 #: README.rst:11
-#, fuzzy
-#| msgid ""
-#| "It has been initiated by Marcin Wiacek and other people. Originally the "
-#| "code was based on Gnokii <https://www.gnokii.org/> and later MyGnokii "
-#| "<http://www.mwiacek.com/> projects. Gammu was former (up to version 0.58) "
-#| "called MyGnokii2."
 msgid ""
 "It has been initiated by Marcin Wiacek and other people. Originally the code "
 "was based on Gnokii <https://www.gnokii.org/> and later MyGnokii <http://"
 "www.mwiacek.com/> projects. Gammu was formerly (up to version 0.58) called "
 "MyGnokii2."
 msgstr ""
-"Det påbörjades av Marcin Wiacek och andra. Från början baserades koden på "
-"Gnokii <https://www.gnokii.org/>- och senare MyGnokii <http://"
-"www.mwiacek.com/>-projekten. Gammu kallades (fram till version 0.58) för "
-"MyGnokii2."
+"Projektet startades av Marcin Wiacek och andra. Från början byggde koden på "
+"projekten Gnokii <https://www.gnokii.org/> och senare MyGnokii <http://"
+"www.mwiacek.com/>. Gammu hette tidigare MyGnokii2 (fram till version 0.58)."
 
 #. type: Plain text
 #: README.rst:14
-#, fuzzy
-#| msgid ""
-#| "Currently the project is lead by Michal Cihar <michal@cihar.com> with "
-#| "help of many contributors."
 msgid ""
 "Currently the project is led by Michal Cihar <michal@cihar.com> with help of "
 "many contributors."
 msgstr ""
-"För närvarande är leds projektet av Michael Cihar <michal@cihar.com> med "
-"hjälp från många bidragsgivare."
+"För närvarande leds projektet av Michal Cihar <michal@cihar.com> med hjälp "
+"av många bidragsgivare."
 
 #. type: Labeled list
 #: README.rst:15 README.rst:19
@@ -74,25 +64,19 @@ msgstr ".. bild"
 
 #. type: Plain text
 #: README.rst:18
-#, fuzzy
-#| msgid ""
-#| ":alt: Translation status :target: https://hosted.weblate.org/engage/"
-#| "gammu/?utm_source=widget"
 msgid ""
 "https://hosted.weblate.org/widgets/gammu/-/svg-badge.svg :alt: Translation "
 "status :target: https://hosted.weblate.org/engage/gammu/?utm_source=widget"
 msgstr ""
-":alt: Översättningsstatus :target: https://hosted.weblate.org/engage/gammu/?"
-"utm_source=widget"
+":alt: Översättningsstatus :target: https://hosted.weblate.org/engage/gammu/"
+"?utm_source=widget"
 
 #. type: Plain text
 #: README.rst:22
-#, fuzzy
-#| msgid ":alt: Gratipay :target: https://gratipay.com/Gammu/"
 msgid ""
 "https://img.shields.io/liberapay/receives/Gammu.svg :alt: Liberapay :target: "
 "https://liberapay.com/Gammu/donate"
-msgstr ":alt: Gratipay :target: https://gratipay.com/Gammu/"
+msgstr ":alt: Liberapay :target: https://liberapay.com/Gammu/donate"
 
 #. type: Title =
 #: README.rst:24
