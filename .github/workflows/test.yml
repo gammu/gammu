@@ -127,7 +127,7 @@ jobs:
   oracle-odbc:
     runs-on: ubuntu-26.04
     container:
-      image: container-registry.oracle.com/os/oraclelinux:9@sha256:c21b4a6d8d8271e52ab2d91169ecc115db7401fae1be6afc57163b2ee6f015b5
+      image: container-registry.oracle.com/os/oraclelinux:9@sha256:0982470ed4cc4241aa51c8d814332a8c1b6762e184e23dd075ebac61b7414487
     env:
       CTEST_OUTPUT_ON_FAILURE: 1
       ORACLE_PASSWORD: GammuOracle2026
