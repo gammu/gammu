@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: libgammu 1.22.93\n"
 "Report-Msgid-Bugs-To: gammu-users@lists.sourceforge.net\n"
 "POT-Creation-Date: 2019-02-14 14:57+0100\n"
-"PO-Revision-Date: 2017-10-09 21:43+0000\n"
-"Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
+"PO-Revision-Date: 2026-12-21 07:36+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/gammu/libgammu/"
 "sv/>\n"
 "Language: sv\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2.17-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: libgammu/gsmcomon.c:84
 msgid "No error."
@@ -36,16 +37,12 @@ msgid "Error opening device, it doesn't exist."
 msgstr "Fel vid öppnade av enheten, den finns inte."
 
 #: libgammu/gsmcomon.c:88
-#, fuzzy
-#| msgid "Error opening device, it is already opened by other application."
 msgid "Error opening device, it is already opened by another app."
-msgstr "Fel vid öppnade av enheten, den är redan öppnad av ett annat program."
+msgstr "Fel när enheten öppnades. Den är redan öppen i ett annat program."
 
 #: libgammu/gsmcomon.c:89
-#, fuzzy
-#| msgid "Error opening device, you don't have permissions."
 msgid "Error opening device, you don't have the required permission."
-msgstr "Fel vid öppnade av enheten, du har inte behörighet."
+msgstr "Fel när enheten öppnades. Du saknar behörighet."
 
 #: libgammu/gsmcomon.c:90
 msgid "Error opening device. No required driver in operating system."
@@ -62,10 +59,10 @@ msgid "Error setting device DTR or RTS."
 msgstr "Fel vid inställning av DTR eller RTS på enheten."
 
 #: libgammu/gsmcomon.c:93
-#, fuzzy
-#| msgid "Error setting device speed. Maybe speed not supported."
 msgid "Error setting device speed. Maybe the speed is not supported?"
-msgstr "Fel vid inställning av enhetshastighet. Hastighet kanske inte stöds."
+msgstr ""
+"Det gick inte att ställa in enhetens hastighet. Kanske stöds inte "
+"hastigheten?"
 
 #: libgammu/gsmcomon.c:94
 msgid "Error writing to the device."
@@ -80,46 +77,31 @@ msgid "Can't set parity on the device."
 msgstr "Kan inte ställa in paritet på enheten."
 
 #: libgammu/gsmcomon.c:97
-#, fuzzy
-#| msgid "No response in specified timeout. Probably phone not connected."
 msgid "No response in specified timeout. Probably the phone is not connected."
-msgstr ""
-"Inget svar inom angiven tidsgräns. Antagligen är inte telefonen ansluten."
+msgstr "Inget svar inom angiven tidsgräns. Telefonen är troligen inte ansluten."
 
 #: libgammu/gsmcomon.c:98
-#, fuzzy
-#| msgid ""
-#| "Frame not requested right now. See <https://wammu.eu/support/bugs/> for "
-#| "information how to report it."
 msgid ""
 "Frame not requested right now. See <https://wammu.eu/support/bugs/> for "
 "information on how to report it."
 msgstr ""
-"Ramen ej efterfrågad just nu. Se <https://wammu.eu/support/bugs/> för "
-"information om hur man rapporterar det."
+"Ramen begärdes inte just nu. Se <https://wammu.eu/support/bugs/> för "
+"information om hur du rapporterar det."
 
 #: libgammu/gsmcomon.c:99
-#, fuzzy
-#| msgid ""
-#| "Unknown response from phone. See <https://wammu.eu/support/bugs/> for "
-#| "information how to report it."
 msgid ""
 "Unknown response from phone. See <https://wammu.eu/support/bugs/> for "
 "information on how to report it."
 msgstr ""
 "Okänt svar från telefonen. Se <https://wammu.eu/support/bugs/> för "
-"information om hur man rapporterar det."
+"information om hur du rapporterar det."
 
 #: libgammu/gsmcomon.c:100
-#, fuzzy
-#| msgid ""
-#| "Unknown frame. See <https://wammu.eu/support/bugs/> for information how "
-#| "to report it."
 msgid ""
 "Unknown frame. See <https://wammu.eu/support/bugs/> for information on how "
 "to report it."
 msgstr ""
-"Okänd ram. Se <https://wammu.eu/support/bugs/> för information om hur man "
+"Okänd ram. Se <https://wammu.eu/support/bugs/> för information om hur du "
 "rapporterar det."
 
 #: libgammu/gsmcomon.c:101
@@ -131,16 +113,12 @@ msgid "Unknown model type string. Check config file."
 msgstr "Okänd modelltypssträng. Kontrollera konfigurationsfilen."
 
 #: libgammu/gsmcomon.c:103
-#, fuzzy
-#| msgid ""
-#| "Some functions not available for your system (disabled in config or not "
-#| "implemented)."
 msgid ""
 "Some functions are not available for your system (disabled in config or not "
 "implemented)."
 msgstr ""
 "Vissa funktioner är inte tillgängliga för ditt system (inaktiverade i "
-"konfigurationen eller inte implementerade)."
+"konfigurationen eller ännu inte implementerade)."
 
 #: libgammu/gsmcomon.c:104
 msgid "Function not supported by phone."
@@ -159,13 +137,8 @@ msgid "Invalid location. Maybe too high?"
 msgstr "Ogiltig plats. Kanske för hög?"
 
 #: libgammu/gsmcomon.c:108
-#, fuzzy
-#| msgid ""
-#| "Functionality not implemented. You are welcome to help authors with it."
 msgid "Functionality not implemented. You are welcome to help."
-msgstr ""
-"Funktionen är ej implementerad. Du är välkommen att hjälpa upphovsmännen med "
-"det."
+msgstr "Funktionen är inte implementerad. Du är välkommen att hjälpa till."
 
 #: libgammu/gsmcomon.c:109
 msgid "Memory full."
@@ -180,20 +153,14 @@ msgid "Can not open specified file."
 msgstr "Kan inte öppna angiven fil."
 
 #: libgammu/gsmcomon.c:112
-#, fuzzy
-#| msgid "More memory required..."
 msgid "More memory required…"
-msgstr "Mer minne behövs..."
+msgstr "Mer minne krävs…"
 
 #: libgammu/gsmcomon.c:113
 msgid "Operation not allowed by phone."
 msgstr "Operationen tillåts inte av telefonen."
 
 #: libgammu/gsmcomon.c:114
-#, fuzzy
-#| msgid ""
-#| "No SMSC number given. Provide it manually or use the one configured in "
-#| "phone."
 msgid ""
 "No SMSC number given. Provide it manually or use the one configured on the "
 "phone."
@@ -202,15 +169,12 @@ msgstr ""
 "konfigurerat i telefonen."
 
 #: libgammu/gsmcomon.c:115
-#, fuzzy
-#| msgid "You're inside phone menu (maybe editing?). Leave it and try again."
 msgid "You're inside the phone menu (maybe editing?). Exit it and try again."
 msgstr ""
-"Du är inne i telefonmenyn (kanske redigerar?). Lämna den och prova igen."
+"Du befinner dig i telefonmenyn (kanske redigerar du något?). Lämna menyn och "
+"försök igen."
 
 #: libgammu/gsmcomon.c:116
-#, fuzzy
-#| msgid "Phone is not connected."
 msgid "Phone not connected."
 msgstr "Telefonen är inte ansluten."
 
@@ -223,8 +187,6 @@ msgstr ""
 "till."
 
 #: libgammu/gsmcomon.c:118
-#, fuzzy
-#| msgid "Phone is disabled and connected to charger."
 msgid "Phone disabled and connected to charger."
 msgstr "Telefonen är inaktiverad och ansluten till en laddare."
 
@@ -241,11 +203,9 @@ msgstr ""
 "upphovsmännen."
 
 #: libgammu/gsmcomon.c:121
-#, fuzzy
-#| msgid "Transfer was canceled by phone, maybe you pressed cancel on phone."
 msgid "Transfer canceled by phone, maybe you pressed \"Cancel\" on the phone."
 msgstr ""
-"Överföringen avbröts av telefonen. Du kanske tryckte Avbryt på telefonen."
+"Överföringen avbröts av telefonen. Du kanske tryckte på Avbryt på telefonen."
 
 #: libgammu/gsmcomon.c:122
 msgid "Phone module need to send another answer frame."
@@ -264,10 +224,8 @@ msgid "Invalid date or time specified."
 msgstr "Ogiltigt datum eller tid angivet."
 
 #: libgammu/gsmcomon.c:126
-#, fuzzy
-#| msgid "Phone memory error, maybe it is read only."
 msgid "Phone memory error, maybe it is read only?"
-msgstr "Fel i telefonminne, det är kanske skrivskyddat."
+msgstr "Minnesfel i telefonen. Kanske är minnet skrivskyddat?"
 
 #: libgammu/gsmcomon.c:127
 msgid "Invalid data given to phone."
@@ -282,31 +240,24 @@ msgid "File with specified name doesn't exist."
 msgstr "Fil med angivet namn finns inte."
 
 #: libgammu/gsmcomon.c:130
-#, fuzzy
-#| msgid "You have to give folder name and not file name."
 msgid "You have to supply folder name and not filename."
-msgstr "Du måste ange mappnamn och inte filnamn."
+msgstr "Du måste ange ett mappnamn, inte ett filnamn."
 
 #: libgammu/gsmcomon.c:131
-#, fuzzy
-#| msgid "You have to give file name and not folder name."
 msgid "You have to supply filename and not folder name."
-msgstr "Du måste ange filnamn och inte mappnamn."
+msgstr "Du måste ange ett filnamn, inte ett mappnamn."
 
 #: libgammu/gsmcomon.c:132
 msgid "Can not access SIM card."
 msgstr "Kan inte komma åt SIM-kortet."
 
 #: libgammu/gsmcomon.c:133
-#, fuzzy
-#| msgid ""
-#| "Wrong GNAPPLET version in phone. Use version from currently used Gammu."
 msgid ""
 "Wrong GNAPPLET version in use on phone. Use version from currently used "
 "Gammu."
 msgstr ""
-"Fel GNAPPLET-version i telefonen. Använd versionen från aktuell version av "
-"Gammu."
+"Fel GNAPPLET-version i telefonen. Använd versionen från den Gammu-version du "
+"kör."
 
 #: libgammu/gsmcomon.c:134
 msgid "Only part of folder has been listed."
@@ -317,10 +268,8 @@ msgid "Folder must be empty."
 msgstr "Mappen måste vara tom."
 
 #: libgammu/gsmcomon.c:136
-#, fuzzy
-#| msgid "Data were converted."
 msgid "Data converted."
-msgstr "Data konverterades."
+msgstr "Data har konverterats."
 
 #: libgammu/gsmcomon.c:137
 msgid "Gammu is not configured."
@@ -434,13 +383,11 @@ msgstr "Fel i exekvering av SQL-fråga."
 
 #: libgammu/gsmcomon.c:163
 msgid "The type of memory is not available or has been disabled."
-msgstr ""
+msgstr "Minnestypen är inte tillgänglig eller har inaktiverats."
 
 #: libgammu/gsmcomon.c:164
-#, fuzzy
-#| msgid "Operation aborted."
 msgid "The operation cannot be performed."
-msgstr "Operation avbruten."
+msgstr "Åtgärden kan inte utföras."
 
 #: libgammu/gsmcomon.c:197
 msgid "Unknown error description."
