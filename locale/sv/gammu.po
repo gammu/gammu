@@ -3,16 +3,17 @@ msgstr ""
 "Project-Id-Version: Swedish (Gammu)\n"
 "Report-Msgid-Bugs-To: gammu-users@lists.sourceforge.net\n"
 "POT-Creation-Date: 2026-02-09 11:33+0100\n"
-"PO-Revision-Date: 2018-01-04 16:16+0000\n"
-"Last-Translator: Sebastian Rasmussen <sebras@gmail.com>\n"
-"Language-Team: Swedish <https://hosted.weblate.org/projects/gammu/gammu/sv/"
-">\n"
+"PO-Revision-Date: 2026-12-21 07:36+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/gammu/gammu/sv/>"
+"\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2.19-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: gammu/backup.c:49 gammu/backup.c:72 gammu/backup.c:95 gammu/backup.c:116
 #: helper/message-cmdline.c:379 helper/message-cmdline.c:403
@@ -101,8 +102,6 @@ msgstr "%i procent"
 #: gammu/calendar.c:632 gammu/calendar.c:885 gammu/calendar.c:960
 #: gammu/calendar.c:985 gammu/memory.c:24 gammu/memory.c:312 gammu/memory.c:376
 #: gammu/message.c:134 gammu/misc.c:205 gammu/misc.c:481
-#, fuzzy
-#| msgid "Press Ctrl+C to break…"
 msgid "Press Ctrl+C to break…"
 msgstr "Tryck Ctrl+C för att avbryta…"
 
@@ -1174,8 +1173,6 @@ msgid " (startup)"
 msgstr " (uppstart)"
 
 #: gammu/depend/nokia/dct4.c:497 gammu/depend/nokia/dct4.c:1006
-#, fuzzy
-#| msgid "Press any key to continue…"
 msgid "Press any key to continue…"
 msgstr "Tryck på en tangent för att fortsätta…"
 
@@ -1947,36 +1944,27 @@ msgid "Parameters before command configure gammu behaviour:"
 msgstr "Parametrar före kommando konfigurerar gammus beteende:"
 
 #: gammu/gammu.c:792
-#, fuzzy
-#| msgid "-c / --config <filename> … name of configuration file"
 msgid "-c / --config <filename> … name of configuration file"
-msgstr "-c / --config <filnamn> … namn på konfigurationsfil"
+msgstr "-c / --config <filnamn> … namn på konfigurationsfilen"
 
 #: gammu/gammu.c:793
-#, fuzzy
-#| msgid "-s / --section <confign> … section of config file to use, eg. 42"
 msgid "-s / --section <confign> … section of config file to use, eg. 42"
 msgstr ""
-"-s / --section <konfign> … avsnitt i konfigurationsfilen som ska användas, "
-"t.ex. 42"
+"-s / --section <avsnittsnummer> … avsnitt i konfigurationsfilen som ska "
+"användas, t.ex. 42"
 
 #: gammu/gammu.c:794
-#, fuzzy
-#| msgid ""
-#| "-d / --debug <level> … debug level (nothing|text|textall|textalldate|"
-#| "binary|errors)"
 msgid ""
 "-d / --debug <level> … debug level (nothing|text|textall|textalldate|binary|"
 "errors)"
 msgstr ""
-"-d / --debug <nivå> … felsökningsnivå (nothing|text|textall|textalldate|"
-"binary|errors)"
+"-d / --debug <nivå> … felsökningsnivå "
+"(nothing|text|textall|textalldate|binary|errors)"
 
 #: gammu/gammu.c:795
-#, fuzzy
-#| msgid "-f / --debug-file <filename> … file for logging debug messages"
 msgid "-f / --debug-file <filename> … file for logging debug messages"
-msgstr "-f / --debug-file <filnamn> … fil för att logga felsökningsmeddelanden"
+msgstr ""
+"-f / --debug-file <filnamn> … fil för loggning av felsökningsmeddelanden"
 
 #: gammu/gammu.c:797
 msgid "Commands can be specified with or without leading --."
@@ -2248,8 +2236,6 @@ msgid "Number of messages"
 msgstr "Antal meddelanden"
 
 #: gammu/message.c:607 gammu/message.c:647
-#, fuzzy
-#| msgid "If you want break, press Ctrl+C…"
 msgid "If you want break, press Ctrl+C…"
 msgstr "Om du vill avbryta, tryck Ctrl+C…"
 
@@ -2277,8 +2263,6 @@ msgid "Sending sms from folder \"%s\", location %i\n"
 msgstr "Skickar sms från mapp ”%s”, plats %i\n"
 
 #: gammu/message.c:632 gammu/message.c:658
-#, fuzzy
-#| msgid "….waiting for network answer"
 msgid "…waiting for network answer"
 msgstr "…väntar på nätverkssvar"
 
@@ -2550,8 +2534,6 @@ msgid "%3d free"
 msgstr "%3d ledigt"
 
 #: gammu/misc.c:482
-#, fuzzy
-#| msgid "Entering monitor mode…"
 msgid "Entering monitor mode…"
 msgstr "Går in i övervakningsläge…"
 
@@ -2625,8 +2607,6 @@ msgid "%i templates"
 msgstr "%i mallar"
 
 #: gammu/misc.c:577
-#, fuzzy
-#| msgid "Leaving monitor mode…"
 msgid "Leaving monitor mode…"
 msgstr "Lämnar övervakningsläge…"
 
