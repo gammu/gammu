@@ -296,6 +296,17 @@ General parameters of SMS daemon
 
     Default is 1 (enabled).
 
+.. config:option:: ResetDelay
+
+    .. versionadded:: Unreleased
+
+    Seconds to wait after a soft or hard reset before communicating with
+    the modem again. For a modem that needs 30 seconds to restart, set
+    ``ResetDelay = 30`` in the ``[smsd]`` section.
+
+    Set this to an integer from 0 to 3600 seconds. A value of 0 skips
+    the wait. Missing or invalid values use the default of 5 seconds.
+
 .. config:option:: ResetFrequency
 
     The number of seconds between performing a preventive soft reset in order to
