@@ -1107,6 +1107,18 @@ GSM_Error SMSD_ReadConfig(const char *filename, GSM_SMSDConfig *Config, gboolean
 	Config->checkbattery = INI_GetBool(Config->smsdcfgfile, "smsd", "checkbattery", TRUE);
 	Config->enable_send = INI_GetBool(Config->smsdcfgfile, "smsd", "send", TRUE);
 	Config->enable_receive = INI_GetBool(Config->smsdcfgfile, "smsd", "receive", TRUE);
+	Config->resetdelay = 5;
+	str = INI_GetValue(Config->smsdcfgfile, "smsd", "resetdelay", FALSE);
+	if (str != NULL) {
+		char *end;
+		long delay = strtol((const char *)str, &end, 10);
+
+		if (end != (const char *)str && *end == '\0' && delay >= 0 && delay <= 3600) {
+			Config->resetdelay = (int)delay;
+		} else {
+			SMSD_Log(DEBUG_NOTICE, Config, "Invalid ResetDelay, using 5 seconds");
+		}
+	}
 	Config->resetfrequency = INI_GetInt(Config->smsdcfgfile, "smsd", "resetfrequency", 0);
 	Config->hardresetfrequency = INI_GetInt(Config->smsdcfgfile, "smsd", "hardresetfrequency", 0);
 	Config->multiparttimeout = INI_GetInt(Config->smsdcfgfile, "smsd", "multiparttimeout", 600);
@@ -3009,14 +3021,14 @@ GSM_Error SMSD_MainLoop(GSM_SMSDConfig *Config, gboolean exit_on_failure, int ma
 					error = GSM_Reset(Config->gsm, FALSE); /* soft reset */
 					SMSD_LogError(DEBUG_INFO, Config, "Soft reset return code", error);
 					lastreset = time(NULL);
-					SMSD_InterruptibleSleep(Config, 5);
+					SMSD_InterruptibleSleep(Config, Config->resetdelay);
 					force_reset = FALSE;
 				}
 				if (force_hard_reset) {
 					error = GSM_Reset(Config->gsm, TRUE); /* hard reset */
 					SMSD_LogError(DEBUG_INFO, Config, "Hard reset return code", error);
 					lasthardreset = time(NULL);
-					SMSD_InterruptibleSleep(Config, 5);
+					SMSD_InterruptibleSleep(Config, Config->resetdelay);
 					force_hard_reset = FALSE;
 				}
 				break;

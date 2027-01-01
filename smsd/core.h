@@ -79,6 +79,7 @@ struct _GSM_SMSDConfig {
 	int deliveryreportdelay;
 	unsigned int	resetfrequency;
 	unsigned int	hardresetfrequency;
+	int		resetdelay;
 	unsigned int multiparttimeout;
 	const char   *deliveryreport, *logfilename, *logfacility,  *PINCode, *NetworkCode, *PhoneCode;
 	const char	*PhoneID;

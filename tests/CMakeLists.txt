@@ -1428,6 +1428,12 @@ add_coverage(smsd-exit-on-failure)
 target_link_libraries(smsd-exit-on-failure libGammu ${LIBINTL_LIBRARIES} gsmsd)
 add_test(smsd-exit-on-failure "${GAMMU_TEST_PATH}/smsd-exit-on-failure${CMAKE_EXECUTABLE_SUFFIX}")
 
+add_executable(smsd-reset-delay smsd-reset-delay.c)
+add_coverage(smsd-reset-delay)
+target_link_libraries(smsd-reset-delay libGammu ${LIBINTL_LIBRARIES} gsmsd)
+add_test(smsd-reset-delay "${GAMMU_TEST_PATH}/smsd-reset-delay${CMAKE_EXECUTABLE_SUFFIX}"
+    "${CMAKE_CURRENT_BINARY_DIR}/smsd-reset-delay.cfg")
+
 add_executable(smsd-run-command smsd-run-command.c)
 add_coverage(smsd-run-command)
 target_link_libraries(smsd-run-command libGammu ${LIBINTL_LIBRARIES} gsmsd)
